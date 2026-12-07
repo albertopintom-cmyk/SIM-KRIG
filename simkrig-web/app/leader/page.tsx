@@ -40,6 +40,7 @@ export default async function LeaderDashboardPage() {
       description: "Crear y administrar usuarios propios creados bajo tu responsabilidad.",
       icon: "U",
       count: `${userCount} usuario${userCount === 1 ? "" : "s"}`,
+      href: "/leader/users",
     },
     {
       id: "proyectos",
@@ -47,6 +48,7 @@ export default async function LeaderDashboardPage() {
       description: "Crear, revisar y administrar tus proyectos propios.",
       icon: "P",
       count: `${projectCount} proyecto${projectCount === 1 ? "" : "s"}`,
+      href: "#proyectos",
     },
     {
       id: "avance",
@@ -54,6 +56,7 @@ export default async function LeaderDashboardPage() {
       description: "Consultar estadísticas y avance de tus proyectos propios.",
       icon: "A",
       count: "Seguimiento",
+      href: "#avance",
     },
   ];
 
@@ -73,7 +76,7 @@ export default async function LeaderDashboardPage() {
             <a
               key={card.id}
               id={card.id}
-              href={`#${card.id}`}
+              href={card.href}
               className="group flex min-h-48 flex-col rounded-lg border border-slate-800 bg-slate-900 p-6 transition hover:border-cyan-400/60 hover:bg-slate-900/90"
             >
               <div className="flex items-start gap-5">

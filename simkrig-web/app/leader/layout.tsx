@@ -15,9 +15,9 @@ export default async function LeaderLayout({
   }
 
   const links = [
-    { label: "Usuarios", href: "#usuarios" },
-    { label: "Proyectos", href: "#proyectos" },
-    { label: "Avance", href: "#avance" },
+    { label: "Usuarios", href: "/leader/users" },
+    { label: "Proyectos", href: "/leader#proyectos" },
+    { label: "Avance", href: "/leader#avance" },
   ];
 
   return (
@@ -26,13 +26,13 @@ export default async function LeaderLayout({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <nav className="flex flex-wrap items-center gap-2" aria-label="Panel Leader">
             {links.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-900 hover:text-cyan-200"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <Link
