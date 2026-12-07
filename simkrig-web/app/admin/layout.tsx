@@ -15,7 +15,6 @@ export default async function AdminLayout({
   }
 
   const links = [
-    { label: "Inicio Admin", href: "/admin" },
     { label: "Leaders", href: "/admin/groups" },
     { label: "Proyectos", href: "/admin/projects" },
     { label: "Avance", href: "/admin/progress" },
@@ -37,6 +36,12 @@ export default async function AdminLayout({
             ))}
           </nav>
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin"
+              className="rounded-md border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-400 hover:text-cyan-200"
+            >
+              Panel Admin
+            </Link>
             <Link
               href="/"
               className="rounded-md border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-400 hover:text-cyan-200"
