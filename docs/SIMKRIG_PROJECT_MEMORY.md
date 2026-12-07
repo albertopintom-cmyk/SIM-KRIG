@@ -32,6 +32,9 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Arquitectura aprobada pendiente de implementación:** El rol `leader` tendrá un Dashboard Leader en `/leader`, limitado a usuarios creados por el Leader y proyectos propios.
 - **Confirmado:** El Dashboard Leader contendrá las tarjetas Usuarios, Proyectos y Avance. Usuarios permitirá crear role=`user`, editar usuarios donde `created_by = auth.uid()`, activar/desactivar usuarios propios y restablecer contraseñas propias. Proyectos permitirá crear, editar y consultar estado de proyectos donde `owner_id = auth.uid()`. Avance permitirá consultar avance y estadísticas de proyectos propios.
 - **Confirmado:** El Dashboard Leader no administra Admins ni otros Leaders, no visualiza usuarios ajenos ni proyectos ajenos y no tiene acceso global. El modelo vigente será: admin con acceso global, leader con usuarios propios y proyectos propios, y user con proyectos asignados mediante `project_members`.
+- **Arquitectura aprobada pendiente de implementación:** El acceso de `user` será Login User → `/my-projects` → listado de proyectos asignados → Abrir Proyecto → `/project/[id]`. No tendrá redirección automática a un único proyecto.
+- **Confirmado:** Un usuario puede pertenecer a múltiples proyectos y un proyecto puede contener múltiples usuarios. `project_members` utiliza `PRIMARY KEY (user_id, project_id)`, eliminando definitivamente el supuesto de `1 usuario → 1 proyecto`.
+- **Impacto arquitectónico confirmado:** `app/page.tsx` deberá dejar de usar `maybeSingle()` para resolver la asignación de proyectos. Debe implementarse `/my-projects`. Leader → Usuarios y Admin → Usuarios deberán evolucionar a asignaciones múltiples.
 
 ## Implementaciones validadas
 
@@ -73,6 +76,11 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
   - Componentes existentes: `GroupCreationForm` y `GroupManagement`.
   - Migración funcional desde `student_group` hacia `leader` pendiente.
   - Dashboard Leader `/leader` aprobado, pendiente de implementación, con Usuarios, Proyectos y Avance limitados por `created_by`, `owner_id` y `project_members`.
+- **Arquitectura de Usuario aprobada pendiente de implementación — `/my-projects`.**
+  - Login de `user` → listado de proyectos asignados.
+  - Cada proyecto tendrá nombre, descripción, estado y acción Abrir Proyecto.
+  - El encabezado mostrará Mis Proyectos y Cerrar sesión.
+  - La navegación no asumirá una única asignación ni redirigirá automáticamente a `/project/[id]`.
 - **Recursos — no iniciado en estado funcional completo.**
   - Pendientes: análisis económico por ley de corte y curvas tonelaje-ley.
 - **Triangulación y métodos geoestadísticos — pendientes.**
@@ -92,6 +100,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 8. Implementar formalmente el módulo Administración de Usuarios dentro de la infraestructura existente.
 9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
 10. Implementar el Dashboard Leader en `/leader`, con usuarios propios, proyectos propios y avance propio conforme a la arquitectura aprobada.
+11. Implementar la arquitectura N:N de usuarios y proyectos, reemplazando la selección única del login por `/my-projects` y adaptando asignaciones múltiples en Leader → Usuarios y Admin → Usuarios.
 
 ## Riesgos y limitaciones conocidas
 
