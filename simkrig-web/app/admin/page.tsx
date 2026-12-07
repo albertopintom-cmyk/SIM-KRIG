@@ -22,7 +22,7 @@ export default async function AdminDashboardPage() {
       title: "Administración de Usuarios",
       description: "Gestiona usuarios y permisos de acceso a SIM-KRIG.",
       icon: "U",
-      href: null,
+      href: "/admin/users",
     },
     {
       title: "Administración de Leaders",

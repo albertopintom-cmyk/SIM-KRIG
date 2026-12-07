@@ -15,6 +15,7 @@ export default async function AdminLayout({
   }
 
   const links = [
+    { label: "Usuarios", href: "/admin/users" },
     { label: "Leaders", href: "/admin/groups" },
     { label: "Proyectos", href: "/admin/projects" },
     { label: "Avance", href: "/admin/progress" },
