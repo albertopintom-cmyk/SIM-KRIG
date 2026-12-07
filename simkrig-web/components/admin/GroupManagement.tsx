@@ -554,83 +554,78 @@ export default function GroupManagement({
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          className="rounded-md border border-cyan-500 px-2 py-2 text-xs text-cyan-200 disabled:opacity-50"
-                          disabled={pendingId === group.id}
-                          onClick={() => void runEditName(group)}
-                          type="button"
-                        >
-                          Guardar nombre
-                        </button>
-                        <button
-                          className="rounded-md border border-cyan-500 px-2 py-2 text-xs text-cyan-200 disabled:opacity-50"
-                          disabled={pendingId === group.id}
-                          onClick={() => void runAssignProject(group)}
-                          type="button"
-                        >
-                          Asignar
-                        </button>
-                        <button
-                          className="rounded-md border border-emerald-500 px-2 py-2 text-xs text-emerald-200 disabled:opacity-50"
-                          disabled={pendingId === group.id || existingProjects.length === 0}
-                          onClick={() => void runAssignExistingProject(group)}
-                          type="button"
-                        >
-                          Asignar proyecto existente
-                        </button>
-                        <button
-                          className="rounded-md border border-violet-500 px-2 py-2 text-xs text-violet-200 disabled:opacity-50"
-                          disabled={pendingId === group.id || !group.isAssigned || leaders.length < 2}
-                          onClick={() => void runReassignProject(group)}
-                          type="button"
-                        >
-                          Mover
-                        </button>
-                        <button
-                          className="rounded-md border border-orange-500 px-2 py-2 text-xs text-orange-200 disabled:opacity-50"
-                          disabled={pendingId === group.id}
-                          onClick={() => void runResetProject(group)}
-                          type="button"
-                        >
-                          Reiniciar
-                        </button>
-                        {group.isActive ? (
+                      <details className="relative">
+                        <summary className="cursor-pointer list-none whitespace-nowrap rounded-md border border-cyan-500 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-50">
+                          Acciones ▼
+                        </summary>
+                        <div className="absolute right-0 z-20 mt-2 w-56 rounded-lg border border-slate-700 bg-slate-950 p-1 shadow-xl">
                           <button
-                            className="rounded-md border border-amber-500 px-2 py-2 text-xs text-amber-200 disabled:opacity-50"
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-cyan-200 hover:bg-slate-800 disabled:opacity-50"
                             disabled={pendingId === group.id}
-                            onClick={() => void runToggleActive(group, false)}
+                            onClick={() => void runEditName(group)}
                             type="button"
                           >
-                            Desactivar
+                            Guardar nombre
                           </button>
-                        ) : (
                           <button
-                            className="rounded-md border border-emerald-500 px-2 py-2 text-xs text-emerald-200 disabled:opacity-50"
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-cyan-200 hover:bg-slate-800 disabled:opacity-50"
                             disabled={pendingId === group.id}
-                            onClick={() => void runToggleActive(group, true)}
+                            onClick={() => void runAssignProject(group)}
                             type="button"
                           >
-                            Activar
+                            Asignar proyecto nuevo
                           </button>
-                        )}
-                        <button
-                          className="rounded-md border border-red-500 px-2 py-2 text-xs text-red-200 disabled:opacity-50"
-                          disabled={pendingId === group.id}
-                          onClick={() => void runDeleteLeader(group)}
-                          type="button"
-                        >
-                          Eliminar
-                        </button>
-                        <button
-                          className="rounded-md border border-cyan-500 px-2 py-2 text-xs text-cyan-200 disabled:opacity-50"
-                          disabled={pendingId === group.id || !group.isActive}
-                          onClick={() => void runResetPassword(group)}
-                          type="button"
-                        >
-                          Contraseña
-                        </button>
-                      </div>
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-emerald-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id || existingProjects.length === 0}
+                            onClick={() => void runAssignExistingProject(group)}
+                            type="button"
+                          >
+                            Vincular proyecto existente
+                          </button>
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-cyan-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id || !group.isActive}
+                            onClick={() => void runResetPassword(group)}
+                            type="button"
+                          >
+                            Restablecer contraseña
+                          </button>
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-amber-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id}
+                            onClick={() => void runToggleActive(group, !group.isActive)}
+                            type="button"
+                          >
+                            {group.isActive ? "Desactivar" : "Activar"}
+                          </button>
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-red-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id}
+                            onClick={() => void runDeleteLeader(group)}
+                            type="button"
+                          >
+                            Eliminar
+                          </button>
+                          <div className="my-1 border-t border-slate-800" />
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-violet-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id || !group.isAssigned || leaders.length < 2}
+                            onClick={() => void runReassignProject(group)}
+                            type="button"
+                          >
+                            Mover a otro Leader
+                          </button>
+                          <button
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs text-orange-200 hover:bg-slate-800 disabled:opacity-50"
+                            disabled={pendingId === group.id}
+                            onClick={() => void runResetProject(group)}
+                            type="button"
+                          >
+                            Reiniciar proyecto
+                          </button>
+                        </div>
+                      </details>
                     </td>
                   </tr>
                 ))}

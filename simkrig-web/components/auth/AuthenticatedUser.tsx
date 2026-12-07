@@ -4,7 +4,7 @@ import SignOutButton from "@/components/auth/SignOutButton";
 
 export default async function AuthenticatedUser() {
   const profile = await getCurrentProfile();
-  if (!profile) {
+  if (!profile || profile.role === "admin") {
     return null;
   }
 
