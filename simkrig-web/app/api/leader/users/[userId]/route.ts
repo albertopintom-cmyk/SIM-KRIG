@@ -91,12 +91,42 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "No puedes asignar un proyecto ajeno." }, { status: 404 });
     }
 
-    const { error: assignmentError } = await admin
-      .from("project_members")
-      .upsert(
-        { user_id: userId, project_id: projectId },
-        { onConflict: "user_id" },
-      );
+    const [{ data: currentMembership, error: currentMembershipError }, { data: targetMembership, error: targetMembershipError }] =
+      await Promise.all([
+        admin
+          .from("project_members")
+          .select("user_id, project_id")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        admin
+          .from("project_members")
+          .select("user_id, project_id")
+          .eq("project_id", projectId)
+          .maybeSingle(),
+      ]);
+
+    if (currentMembershipError) {
+      return NextResponse.json({ error: `No se pudo consultar la asignación actual: ${currentMembershipError.message}` }, { status: 500 });
+    }
+    if (targetMembershipError) {
+      return NextResponse.json({ error: `No se pudo consultar el proyecto seleccionado: ${targetMembershipError.message}` }, { status: 500 });
+    }
+    if (targetMembership && targetMembership.user_id !== userId) {
+      return NextResponse.json({ error: "Ese proyecto ya está asignado a otro usuario." }, { status: 409 });
+    }
+
+    let assignmentError;
+    if (currentMembership) {
+      ({ error: assignmentError } = await admin
+        .from("project_members")
+        .update({ project_id: projectId })
+        .eq("user_id", userId));
+    } else {
+      ({ error: assignmentError } = await admin
+        .from("project_members")
+        .insert({ user_id: userId, project_id: projectId }));
+    }
+
     if (assignmentError) {
       return NextResponse.json({ error: `No se pudo asignar el proyecto: ${assignmentError.message}` }, { status: 500 });
     }
