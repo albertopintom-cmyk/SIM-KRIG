@@ -17,12 +17,19 @@ export default async function ProjectLayout({
   }
 
   const { id } = await params;
+  const projectHeader =
+    profile.role === "admin" ? (
+      <AdminHeader />
+    ) : profile.role === "leader" ? (
+      <LeaderHeader />
+    ) : profile.role === "user" ? (
+      <UserHeader projectId={id} />
+    ) : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {profile.role === "leader" && profile.is_active ? <LeaderHeader /> : null}
-      {profile.role === "admin" && profile.is_active ? <AdminHeader /> : null}
-      {profile.role === "user" && profile.is_active ? <UserHeader projectId={id} /> : null}
+    <div className="project-workspace min-h-screen bg-slate-950 text-slate-100">
+      <style>{`body > header { display: none !important; }`}</style>
+      {projectHeader}
       {children}
     </div>
   );
