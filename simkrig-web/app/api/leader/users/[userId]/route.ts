@@ -26,7 +26,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const action = typeof body === "object" && body !== null && "action" in body
     ? body.action
     : null;
-  if (action !== "activate" && action !== "deactivate" && action !== "reset-password") {
+  if (
+    action !== "activate" &&
+    action !== "deactivate" &&
+    action !== "reset-password" &&
+    action !== "assign-project" &&
+    action !== "remove-project"
+  ) {
     return NextResponse.json({ error: "La acción no es válida." }, { status: 400 });
   }
 
@@ -62,6 +68,52 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
   if (!target || target.role !== "user" || target.created_by !== user.id) {
     return NextResponse.json({ error: "No se encontró un usuario propio solicitado." }, { status: 404 });
+  }
+
+  if (action === "assign-project") {
+    const projectId = typeof body === "object" && body !== null && "projectId" in body
+      ? String(body.projectId ?? "")
+      : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(projectId)) {
+      return NextResponse.json({ error: "El proyecto seleccionado no es válido." }, { status: 400 });
+    }
+
+    const { data: ownedProject, error: ownedProjectError } = await admin
+      .from("projects")
+      .select("id")
+      .eq("id", projectId)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (ownedProjectError) {
+      return NextResponse.json({ error: `No se pudo validar el proyecto: ${ownedProjectError.message}` }, { status: 500 });
+    }
+    if (!ownedProject) {
+      return NextResponse.json({ error: "No puedes asignar un proyecto ajeno." }, { status: 404 });
+    }
+
+    const { error: assignmentError } = await admin
+      .from("project_members")
+      .upsert(
+        { user_id: userId, project_id: projectId },
+        { onConflict: "user_id" },
+      );
+    if (assignmentError) {
+      return NextResponse.json({ error: `No se pudo asignar el proyecto: ${assignmentError.message}` }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, projectId });
+  }
+
+  if (action === "remove-project") {
+    const { error: removalError } = await admin
+      .from("project_members")
+      .delete()
+      .eq("user_id", userId);
+    if (removalError) {
+      return NextResponse.json({ error: `No se pudo quitar la asignación: ${removalError.message}` }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true });
   }
 
   if (action === "activate") {

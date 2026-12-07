@@ -9,9 +9,16 @@ export type LeaderUser = {
   displayName: string;
   isActive: boolean;
   createdAt: string;
+  projectId: string | null;
+  projectName: string | null;
 };
 
-export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
+export type LeaderProjectOption = {
+  id: string;
+  name: string;
+};
+
+export default function LeaderUserManager({ users, projects }: { users: LeaderUser[]; projects: LeaderProjectOption[] }) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
@@ -19,6 +26,7 @@ export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [projectDrafts, setProjectDrafts] = useState<Record<string, string>>({});
 
   async function createUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,6 +60,68 @@ export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "No se pudo crear el usuario.");
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  async function assignProject(userId: string) {
+    const projectId = projectDrafts[userId] ?? "";
+    if (!projectId) {
+      setError("Selecciona un proyecto propio.");
+      return;
+    }
+
+    setPendingId(userId);
+    setMessage(null);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/leader/users/${userId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "assign-project", projectId }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "No se pudo asignar el proyecto.",
+        );
+      }
+      setMessage("Proyecto asignado correctamente.");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No se pudo asignar el proyecto.");
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  async function removeAssignment(userId: string) {
+    setPendingId(userId);
+    setMessage(null);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/leader/users/${userId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "remove-project" }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
+            ? result.error
+            : "No se pudo quitar la asignación.",
+        );
+      }
+      setMessage("Asignación eliminada.");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No se pudo quitar la asignación.");
     } finally {
       setPendingId(null);
     }
@@ -147,6 +217,7 @@ export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
                 <th className="px-4 py-3">Nombre</th>
                 <th className="px-4 py-3">Username</th>
                 <th className="px-4 py-3">Estado</th>
+                <th className="px-4 py-3">Proyecto asignado</th>
                 <th className="px-4 py-3">Fecha creación</th>
                 <th className="px-4 py-3">Acciones</th>
               </tr>
@@ -160,6 +231,42 @@ export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
                     <span className={`rounded-full px-2 py-1 text-xs ${user.isActive ? "bg-emerald-500/10 text-emerald-200" : "bg-amber-500/10 text-amber-200"}`}>
                       {user.isActive ? "Activo" : "Inactivo"}
                     </span>
+                  </td>
+                  <td className="min-w-64 px-4 py-4">
+                    <p className="mb-2 text-xs text-slate-400">
+                      Actual: {user.projectName ?? "Sin asignar"}
+                    </p>
+                    <select
+                      className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-100"
+                      disabled={pendingId !== null}
+                      onChange={(event) => setProjectDrafts((previous) => ({ ...previous, [user.id]: event.target.value }))}
+                      value={projectDrafts[user.id] ?? user.projectId ?? ""}
+                    >
+                      <option value="">Seleccionar proyecto</option>
+                      {projects.map((project) => (
+                        <option key={project.id} value={project.id}>{project.name}</option>
+                      ))}
+                    </select>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        className="rounded-md border border-cyan-500 px-2 py-1 text-xs text-cyan-200 disabled:opacity-50"
+                        disabled={pendingId !== null}
+                        onClick={() => void assignProject(user.id)}
+                        type="button"
+                      >
+                        Asignar proyecto
+                      </button>
+                      {user.projectId && (
+                        <button
+                          className="rounded-md border border-red-500 px-2 py-1 text-xs text-red-200 disabled:opacity-50"
+                          disabled={pendingId !== null}
+                          onClick={() => void removeAssignment(user.id)}
+                          type="button"
+                        >
+                          Quitar
+                        </button>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-4 text-slate-400">
                     {new Date(user.createdAt).toLocaleString("es-CL")}
@@ -188,7 +295,7 @@ export default function LeaderUserManager({ users }: { users: LeaderUser[] }) {
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td className="px-4 py-8 text-center text-slate-400" colSpan={5}>
+                  <td className="px-4 py-8 text-center text-slate-400" colSpan={6}>
                     No hay usuarios propios creados.
                   </td>
                 </tr>

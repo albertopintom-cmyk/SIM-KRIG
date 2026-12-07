@@ -36,12 +36,59 @@ export default async function LeaderUsersPage() {
     );
   }
 
-  const users: LeaderUser[] = (data ?? []).map((user) => ({
-    id: user.id,
-    username: user.username,
-    displayName: user.display_name ?? user.username,
-    isActive: user.is_active,
-    createdAt: user.created_at,
+  const ownUsers = data ?? [];
+  const userIds = ownUsers.map((user) => user.id);
+
+  const [membershipsResult, projectsResult] = await Promise.all([
+    userIds.length
+      ? admin
+          .from("project_members")
+          .select("user_id, project_id")
+          .in("user_id", userIds)
+      : Promise.resolve({ data: [], error: null }),
+    admin
+      .from("projects")
+      .select("id, name")
+      .eq("owner_id", profile.userId)
+      .order("name", { ascending: true }),
+  ]);
+
+  if (membershipsResult.error || projectsResult.error) {
+    return (
+      <main className="min-h-[calc(100vh-64px)] bg-slate-950 px-6 py-12 text-slate-100">
+        <div className="mx-auto max-w-6xl">
+          <h1 className="text-2xl font-bold">Usuarios</h1>
+          <p className="mt-4 text-red-300" role="alert">
+            No se pudieron cargar las asignaciones de proyectos.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const projectNameById = new Map(
+    (projectsResult.data ?? []).map((project) => [project.id, project.name]),
+  );
+  const projectIdByUserId = new Map(
+    (membershipsResult.data ?? []).map((membership) => [membership.user_id, membership.project_id]),
+  );
+
+  const users: LeaderUser[] = ownUsers.map((user) => {
+    const projectId = projectIdByUserId.get(user.id) ?? null;
+    return {
+      id: user.id,
+      username: user.username,
+      displayName: user.display_name ?? user.username,
+      isActive: user.is_active,
+      createdAt: user.created_at,
+      projectId,
+      projectName: projectId ? projectNameById.get(projectId) ?? null : null,
+    };
+  });
+
+  const projects = (projectsResult.data ?? []).map((project) => ({
+    id: project.id,
+    name: project.name,
   }));
 
   return (
@@ -53,7 +100,7 @@ export default async function LeaderUsersPage() {
           Administra únicamente los usuarios creados por ti.
         </p>
         <div className="mt-8">
-          <LeaderUserManager users={users} />
+          <LeaderUserManager users={users} projects={projects} />
         </div>
       </div>
     </main>
