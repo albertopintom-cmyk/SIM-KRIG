@@ -42,12 +42,6 @@ export default async function AdminLayout({
             >
               Panel Admin
             </Link>
-            <Link
-              href="/"
-              className="rounded-md border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-400 hover:text-cyan-200"
-            >
-              Volver al sistema
-            </Link>
             <SignOutButton />
           </div>
         </div>
