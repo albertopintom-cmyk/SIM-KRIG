@@ -31,7 +31,7 @@ async function HomeRedirect() {
   }
 
   if (profile.role === "admin") {
-    redirect("/admin/projects");
+    redirect("/admin");
   }
 
   if (profile.role !== "leader" && profile.role !== "user") {
