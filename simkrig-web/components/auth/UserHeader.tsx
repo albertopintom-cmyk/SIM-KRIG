@@ -9,7 +9,7 @@ export default function UserHeader({ projectId }: { projectId: string }) {
     <header className="border-b border-slate-800 bg-slate-950 px-6 py-3">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap items-center gap-2" aria-label="Navegación del usuario">
-          <Link href="/" className={linkStyle}>Mis Proyectos</Link>
+          <Link href="/my-projects" className={linkStyle}>Mis Proyectos</Link>
           <Link href={`/project/${projectId}`} className={linkStyle}>Proyecto actual</Link>
         </nav>
         <SignOutButton />
