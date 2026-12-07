@@ -286,7 +286,7 @@ export async function POST(request: NextRequest) {
         name: projectName,
         description: `Proyecto asignado al Leader ${username}.`,
         status: "active",
-        project_type: "group",
+        project_type: "academic",
         owner_id: userId,
       })
       .select("id, name")
