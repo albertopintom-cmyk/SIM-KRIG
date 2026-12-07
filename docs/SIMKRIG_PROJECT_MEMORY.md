@@ -1,64 +1,111 @@
 # SIM-KRIG Project Memory
 
-Registro único de continuidad del proyecto. Las sesiones se agregan en orden cronológico; las entradas previas no se eliminan ni se reescriben para ocultar decisiones históricas. Las etiquetas **Confirmado**, **Supuesto / no verificado** y **Pendiente** distinguen el nivel de certeza de cada dato.
+Registro único de continuidad del proyecto. Las sesiones se agregan en orden cronológico; las entradas previas se conservan y las decisiones posteriores reemplazadas se dejan identificadas para mantener trazabilidad. Las etiquetas **Confirmado**, **Supuesto / no verificado**, **Reemplazada** y **Pendiente** distinguen el nivel de certeza y vigencia de cada dato.
 
 ## Estado del proyecto
 
 - **Confirmado:** El proyecto fue iniciado y su definición conceptual inicial fue aprobada en la bitácora 001 del 31-10-2026.
-- **Confirmado:** SIM-KRIG se concibe como una plataforma web de simulación y evaluación de recursos minerales, con una primera metodología basada en polígonos de influencia.
-- **Confirmado:** El primer componente priorizado para diseño es el Módulo 1: Generación y gestión de polígonos de influencia.
-- **Supuesto / no verificado en el código:** El contexto técnico declarado para el proyecto incluye Python, FastAPI, Streamlit, PostgreSQL y Supabase. No se encontraron archivos de implementación en la raíz observada durante la sesión 002; por lo tanto, no se confirma qué tecnologías están efectivamente instaladas o en uso.
-- **Pendiente:** Diseñar funcionalmente el Módulo 1 y definir los datos de entrada y sus validaciones antes de considerar validada una implementación funcional.
+- **Confirmado:** SIM-KRIG es una plataforma web de simulación y evaluación de recursos minerales basada en proyectos.
+- **Confirmado:** La arquitectura real implementada utiliza GitHub, Vercel, Next.js con TypeScript y App Router, Tailwind CSS, Supabase, PostgreSQL y despliegue de producción en `sim-krig.vercel.app`.
+- **Reemplazada:** La prioridad inicial de iniciar por la generación de polígonos de influencia fue reemplazada por una arquitectura centrada en proyectos y por el módulo funcional Datos.
+- **Confirmado:** El flujo objetivo vigente es Proyecto → Datos → Tablas → Visualización → Geoestadística → Recursos → Reportes.
+- **Confirmado:** Se implementó Supabase Auth con login, logout, perfiles de usuario, navegación por roles y separación de espacios administrativos y de proyectos.
+- **Confirmado:** El modelo oficial vigente de roles es `admin`, `leader` y `user`, organizado jerárquicamente como Admin → Leader → User.
+- **Confirmado:** El control de acceso utiliza RLS y la función `can_access_project()` para integrar proyectos, archivos, sondajes, bloques y variables.
+- **Pendiente:** Completar la migración de la interfaz administrativa existente desde `student_group` hacia `leader` y la validación extremo a extremo de su funcionamiento.
 
 ## Decisiones confirmadas
 
-- SIM-KRIG será una plataforma web para simulación y evaluación de recursos minerales; no estará dirigida exclusivamente a estudiantes.
+- SIM-KRIG será una plataforma web de simulación y evaluación de recursos minerales; no estará dirigida exclusivamente a estudiantes.
 - El público considerado incluye estudiantes, docentes, geólogos, ingenieros de minas, consultores, empresas mineras y otras personas interesadas en metodologías de estimación de recursos.
-- La arquitectura objetivo contempla frontend web, backend de procesamiento, base de datos persistente, gestión de usuarios y proyectos, trazabilidad de cálculos y exportación de resultados. Esta es una definición conceptual, no una arquitectura verificada en código.
-- La metodología inicial seleccionada es la estimación de recursos mediante polígonos de influencia.
-- La secuencia metodológica identificada es: determinar o generar polígonos; calcular áreas por polígono y área total; determinar potencias; calcular volúmenes; determinar densidades; calcular recursos; determinar leyes; calcular finos; determinar la ley media del yacimiento y la ley de corte; y generar curvas tonelaje-ley y ley media.
-- El diseño será modular: cada etapa metodológica podrá ser independiente, reutilizar resultados anteriores, admitir métodos alternativos y evolucionar sin afectar innecesariamente los demás módulos.
-- El primer módulo que se diseñará es el de generación y gestión de polígonos de influencia.
-- Las herramientas espaciales identificadas preliminarmente son generación automática, Convex Hull, Alpha Shape, polígonos de Thiessen/Voronoi, edición manual, inclusión y exclusión de sondajes y división y fusión de polígonos. Son alternativas identificadas, no métodos ya seleccionados o implementados.
-- Se consideran para etapas futuras promedios simples y ponderados y métodos alternativos de cálculo de potencia, densidad y leyes, además del análisis de ley de corte y las curvas tonelaje-ley.
+- **Confirmado:** Ningún cálculo o metodología existirá fuera de un proyecto.
+- **Reemplazada:** El diseño inicial basado en módulos metodológicos visibles desde la página principal fue reemplazado por navegación centrada en proyectos.
+- **Confirmado:** El módulo funcional inicial vigente es Datos, responsable de carga, validación, visualización inicial y gestión de archivos.
+- **Confirmado:** La entidad principal de datos para la interfaz de sondajes es `Drillhole`, independiente de los polígonos.
+- **Confirmado:** La importación Excel de sondajes se realiza en cliente con SheetJS.
+- **Confirmado:** El flujo docente previsto para cálculo será Datos → Tablas → Visualización → Geoestadística → Recursos.
+- **Confirmado:** Los bloques de estimación constituyen una unidad de estimación almacenada mediante `estimation_blocks` y `block_variables`.
+- **Confirmado:** Las variables de un bloque pueden incluir Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
+- **Confirmado:** El modelo oficial de usuarios es `admin`, `leader` y `user`.
+- **Confirmado:** `created_by` trazará la propiedad de usuarios y `owner_id` la propiedad de proyectos.
+- **Confirmado:** La administración futura reutilizará `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`, migrando conceptualmente su contenido desde grupos hacia Leaders.
 
 ## Implementaciones validadas
 
-- **No hay implementaciones funcionales de la aplicación validadas en esta memoria.**
-- **Validado en esta sesión:** Se creó este archivo como registro estructurado y se transcribió y normalizó la información conceptual disponible en la bitácora de inicio existente.
-- La bitácora 001 registra como aprobada la definición conceptual inicial; esto valida el acuerdo de alcance allí descrito, no una implementación de software.
+- **Validado:** Repositorio GitHub operativo, pipeline GitHub → Vercel, aplicación Next.js desplegada y Supabase/PostgreSQL operativos.
+- **Validado:** Gestión dinámica de proyectos y navegación `/project/[id]`.
+- **Validado:** Módulo Datos, carga masiva de Excel, vista previa, validación de columnas y resumen de sondajes.
+- **Validado:** Gestión manual de sondajes, visualización en canvas SVG, asociación con polígonos y Auto-Fit Extents.
+- **Validado:** Importación e integración de sondajes reales y visualización espacial.
+- **Validado:** Generación automática de bloques rectangulares a partir de una malla de cuatro sondajes vecinos.
+- **Validado:** Cálculo de Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
+- **Validado:** Generación sintética de 16 bloques desde una malla de 25 sondajes.
+- **Validado:** Infraestructura SQL de `estimation_blocks`, `block_variables` y la función RPC `save_estimation_blocks`.
+- **Validado parcialmente:** Persistencia y recarga de bloques desde la interfaz web; la validación extremo a extremo sigue pendiente.
+- **Validado:** Supabase Auth SSR, cookies, login, logout, `user_profiles` y memoización de perfil mediante `getCurrentProfile()`.
+- **Validado parcialmente:** Navegación administrativa por roles y gestión de proyectos/grupos.
+- **Validado:** Vista administrativa `/admin/projects/[id]` con metadatos, miembros, archivos y bloques.
+- **Validado:** Arquitectura RLS para usuarios, proyectos y membresías, e integración de tablas metodológicas con `can_access_project()`.
+- **Pendiente:** Migración funcional completa de la interfaz heredada de grupos hacia Leaders.
 
 ## Módulos en desarrollo
 
-- **Módulo 1: Generación y gestión de polígonos de influencia — diseño pendiente.**
-  - Alcance previsto: cargar sondajes, visualizar su distribución espacial, generar y editar polígonos, asociar sondajes, calcular área y perímetro y preparar información para módulos posteriores.
-  - Herramientas candidatas por evaluar: Convex Hull, Alpha Shape, Thiessen/Voronoi y edición manual, incluyendo inclusión/exclusión, división y fusión.
-- No se identifican otros módulos con implementación en curso a partir de la documentación disponible.
+- **Datos — implementado y operativo con validación pendiente en persistencia de algunos flujos.**
+  - Importación Excel con SheetJS.
+  - Registro y visualización de archivos.
+  - Tabla resumen de sondajes.
+  - Gestión de campos reales de sondajes.
+- **Visualización — implementada parcialmente.**
+  - Canvas SVG de sondajes.
+  - Vista espacial con ajuste automático de extensión.
+  - Mapa temático de bloques con selección dinámica de variables.
+- **Bloques — implementada infraestructura y generación, pendiente validación integral de persistencia.**
+  - Generación rectangular desde cuatro sondajes vecinos.
+  - Cálculo de variables básicas y derivadas.
+  - Persistencia en `estimation_blocks` y `block_variables`.
+  - Persistencia desde interfaz y recarga entre sesiones pendientes de validación completa.
+- **Administración — infraestructura heredada implementada, migración pendiente.**
+  - Rutas existentes: `/admin/groups`, `/admin/projects`, `/admin/progress` y `/admin/projects/[id]`.
+  - APIs existentes bajo `/api/admin/groups` y `/api/admin/projects`.
+  - Componentes existentes: `GroupCreationForm` y `GroupManagement`.
+  - Migración funcional desde `student_group` hacia `leader` pendiente.
+- **Recursos — no iniciado en estado funcional completo.**
+  - Pendientes: análisis económico por ley de corte y curvas tonelaje-ley.
+- **Triangulación y métodos geoestadísticos — pendientes.**
+  - Triangulación automática desde sondajes.
+  - Voronoi/Thiessen, Convex Hull y Alpha Shape.
+  - Métodos profesionales futuros fuera del alcance inmediato.
 
 ## Pendientes prioritarios
 
-1. Definir el método principal de generación de polígonos y los criterios de aceptación.
-2. Especificar el tratamiento de sondajes aislados y los parámetros de control espacial.
-3. Definir el flujo detallado de trabajo del usuario para el Módulo 1.
-4. Definir formatos de carga, campos mínimos obligatorios, estructura de proyectos y reglas de validación.
-5. Confirmar la arquitectura y las tecnologías efectivamente utilizadas en el repositorio cuando exista o esté disponible el código fuente.
-6. Implementar y probar el Módulo 1 después de cerrar las definiciones funcionales y técnicas anteriores.
+1. Migrar la administración existente desde `student_group` hacia `leader`, reutilizando `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`.
+2. Actualizar los componentes y APIs administrativos heredados para reflejar el modelo oficial `admin`, `leader`, `user`.
+3. Corregir las migraciones históricas del repositorio que todavía utilizan `student_group`.
+4. Completar la validación extremo a extremo de persistencia y recarga de bloques desde la interfaz hacia Supabase.
+5. Resolver el error restante detectado en las pruebas finales de la etapa Bloques.
+6. Validar completamente el acceso de usuarios `user` a sus proyectos asignados.
+7. Configurar y validar `SUPABASE_SERVICE_ROLE_KEY` en Vercel para operaciones administrativas privilegiadas.
+8. Implementar formalmente el módulo Administración de Usuarios dentro de la infraestructura existente.
+9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
 
 ## Riesgos y limitaciones conocidas
 
-- **Limitación observada:** En la revisión de esta sesión, la raíz del proyecto mostró una carpeta `docs` con una bitácora de texto y un documento Word; no se encontró un archivo de memoria Markdown ni código de aplicación. La búsqueda estuvo limitada al contenido visible en el espacio de trabajo.
-- **Riesgo metodológico:** La selección de algoritmo, los criterios de aceptación y el tratamiento de sondajes aislados siguen pendientes; implementarlos sin acuerdo podría producir resultados no reproducibles o no aceptados.
-- **Riesgo de datos:** Los formatos, campos obligatorios y reglas de validación aún no están definidos.
-- **Limitación de validación:** No se ejecutaron pruebas de software en esta sesión porque no se encontró implementación de la aplicación que pudiera probarse.
-- **Tecnología no confirmada:** Python, FastAPI, Streamlit, PostgreSQL y Supabase son tecnologías indicadas en el contexto del proyecto, pero no fueron verificadas en archivos de configuración o código.
+- **Riesgo de seguridad:** Las migraciones históricas del repositorio todavía contienen referencias a `student_group`, mientras la arquitectura vigente ya adopta `leader` y `user`; no deben interpretarse como modelo actual.
+- **Riesgo de autenticación administrativa:** Las operaciones administrativas con cliente privilegiado dependen de `SUPABASE_SERVICE_ROLE_KEY`; su ausencia impide operar correctamente los módulos administrativos basados en ese cliente.
+- **Riesgo de despliegue:** Los cambios de variables de entorno deben mantenerse sincronizados entre Supabase, Next.js y Vercel.
+- **Riesgo de acceso:** El acceso extremo a extremo de los usuarios asignados a proyectos requiere evidencia observable sobre sesión real, políticas desplegadas y lectura de `project_members`.
+- **Riesgo de persistencia:** Persistencia y recarga de bloques desde la interfaz aún no están completamente validadas.
+- **Riesgo metodológico:** La generación docente inicial utiliza bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no debe confundirse con métodos profesionales más complejos.
+- **Limitación de RLS:** Las rutas históricas y componentes todavía representan la arquitectura anterior basada en grupos; la interfaz no debe considerarse migrada hasta completar su actualización.
+- **Limitación de datos:** En la sesión 009 se dejó la base limpia con únicamente el usuario administrador; la operación deberá iniciar con recreación controlada de Leaders y Users.
 
 ## Próximas acciones
 
-1. Diseñar el flujo de usuario del Módulo 1.
-2. Comparar y seleccionar el método de generación de polígonos, definiendo criterios de aceptación y tratamiento de sondajes aislados.
-3. Especificar los formatos de entrada, campos obligatorios y reglas de validación.
-4. Confirmar el estado del repositorio y la arquitectura tecnológica con evidencia del código/configuración disponible.
-5. Implementar el módulo y documentar pruebas reproducibles; actualizar esta memoria solo con resultados observados.
+1. Migrar la administración existente de grupos hacia administración de Leaders reutilizando las rutas `/admin/groups` y `/api/admin/groups`.
+2. Reutilizar los componentes `GroupCreationForm` y `GroupManagement` sin crear nuevas pantallas ni rutas.
+3. Cambiar el significado funcional y las etiquetas de la interfaz desde `student_group` hacia `leader`.
+4. Actualizar validaciones, tipos TypeScript y mensajes operativos de los componentes y APIs existentes.
+5. Mantener sin cambios los módulos geoestadísticos, la estructura de proyectos y las políticas RLS existentes.
 
 ## Historial de sesiones
 
@@ -78,6 +125,86 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Fecha:** 31-10-2026.
 - **Objetivo trabajado:** Crear `SIMKRIG_PROJECT_MEMORY.md` como registro incremental de contexto, decisiones, implementaciones validadas, pendientes y estado.
 - **Decisiones tomadas:** Mantener la estructura normalizada solicitada; conservar la sesión 001 como antecedente; distinguir hechos confirmados, información no verificada y pendientes; no atribuir validación funcional sin evidencia.
-- **Implementaciones realizadas:** Creado este archivo en la raíz del espacio de trabajo. Se estructuró la información de la bitácora de inicio en las secciones de estado, decisiones, implementaciones, módulos, pendientes, riesgos, próximas acciones e historial.
-- **Validaciones efectuadas:** Se revisó la documentación de origen disponible. Se confirmó que no había un `SIMKRIG_PROJECT_MEMORY.md` previo en la búsqueda realizada y que la raíz observada contenía `docs`; no se ejecutaron pruebas funcionales por no encontrarse código de aplicación.
-- **Pendientes identificados:** Completar el diseño del Módulo 1 y sus reglas de datos; verificar la arquitectura/tecnologías contra el código cuando esté disponible; actualizar la memoria en sesiones posteriores con decisiones e implementaciones respaldadas por evidencia.
+- **Implementaciones realizadas:** Creado este archivo como registro estructurado y normalizada la información conceptual disponible.
+- **Validaciones efectuadas:** Se revisó la documentación disponible y se confirmó que no había implementación funcional encontrada en la revisión inicial.
+- **Pendientes identificados:** Completar el diseño del Módulo 1 y verificar tecnologías contra el código cuando estuviera disponible.
+
+### Sesión 003 — Infraestructura MVP y primer despliegue web
+
+- **Fecha:** 31-10-2026.
+- **Objetivo trabajado:** Implementar infraestructura mínima operativa, repositorio, Vercel, Supabase y primer despliegue web público.
+- **Decisiones tomadas:** Adoptar GitHub → Vercel → Next.js → Supabase → PostgreSQL; usar una instancia Supabase independiente en Brasil; migrar el repositorio a `albertopintom-cmyk/SIM-KRIG` para resolver permisos; publicar desde etapas tempranas con un proceso incremental.
+- **Implementaciones realizadas:** Aplicación Next.js con TypeScript, Tailwind, ESLint y App Router dentro de `simkrig-web`; despliegue operativo; URL pública `sim-krig.vercel.app`; variables públicas de Supabase configuradas; aplicación basada en un cliente Supabase único.
+- **Validaciones efectuadas:** Proyecto Supabase, PostgreSQL, Vercel y pipeline GitHub → Vercel confirmados operativos. Se resolvió una diferencia en la URL de Supabase y la incompatibilidad de despliegue relacionada con Cache Components de Next.js.
+- **Pendientes identificados:** Reemplazar la plantilla de Next.js, diseñar la Home oficial y luego avanzar desde la Home hacia módulos funcionales.
+- **Siguiente acción registrada:** Diseñar e implementar la Home oficial de SIM-KRIG versión 0.1.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 003.
+
+### Sesión 004 — Importación Excel y gestión espacial de sondajes
+
+- **Fecha:** No indicada en la bitácora disponible.
+- **Objetivo trabajado:** Avanzar en el módulo inicial de polígonos mediante gestión de sondajes e importación masiva desde Excel.
+- **Decisiones tomadas:** Incorporar `Drillhole` como entidad independiente; mantener datos en React State hasta validar el flujo; usar SheetJS para importación en cliente; mantener Voronoi/Thiessen, Convex Hull y Alpha Shape como funcionalidades futuras.
+- **Implementaciones realizadas:** Creación manual y importación de sondajes, visualización SVG, arrastre y eliminación, asociación SND ↔ polígono, vista previa y validación de columnas, y Auto-Fit Extents.
+- **Validaciones efectuadas:** Alta y movimiento de sondajes, eliminación, asociación, importación Excel y validación de columnas; `npm run lint` y `npx tsc --noEmit`; corrección de encuadre para coordenadas UTM reales.
+- **Pendientes identificados:** Triangulación automática desde sondajes, persistencia de datos y métodos de delimitación de áreas.
+- **Siguiente acción registrada:** Implementar generación de triangulación y trazabilidad de sondajes asociados.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 004.
+
+### Sesión 005 — Rearquitectura por proyectos e integración Supabase
+
+- **Fecha:** 07-11-2026.
+- **Objetivo trabajado:** Reestructurar SIM-KRIG desde navegación metodológica hacia navegación centrada en proyectos.
+- **Decisiones tomadas:** Proyecto como entidad principal; ningún cálculo fuera de un proyecto; reemplazo de polígonos como módulo inicial visible por Datos; flujo Proyecto → Datos → Tablas → Visualización → Geoestadística → Recursos → Reportes.
+- **Implementaciones realizadas:** Tabla `projects`, tabla `project_files`, página Home dinámica, navegación `/project/[id]`, módulo Datos, listado de archivos, carga Excel en la interfaz y navegación Proyecto → Datos.
+- **Validaciones efectuadas:** Persistencia real de proyectos en Supabase, inserción y consulta del proyecto piloto, visualización desde Next.js y despliegue compatible con Next.js 16 y Vercel.
+- **Pendientes identificados:** Carga real y registro persistente de Excel, lectura de contenido, validación de columnas, tabla resumen y módulos posteriores.
+- **Siguiente acción registrada:** Implementar carga Excel → registro de archivo → vista previa → tabla resumen.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 005.
+
+### Sesión 006 — Persistencia de bloques y variables
+
+- **Fecha:** 08-11-2026.
+- **Objetivo trabajado:** Implementar generación automática de bloques, visualización temática y persistencia de bloques y variables.
+- **Decisiones tomadas:** Separar conceptualmente Datos, Visualización, Bloques y Recursos; usar `estimation_blocks` y `block_variables`; adoptar bloques rectangulares definidos por cuatro sondajes y promedios simples docentes; emplear ponderación por área, volumen y tonelaje para indicadores globales.
+- **Implementaciones realizadas:** `generateBlocks.ts`, `BlockMap.tsx`, `BlockGeneration.tsx`, variables derivadas Volumen/Tonelaje/Metal Fino y tablas RPC de persistencia.
+- **Validaciones efectuadas:** 25 sondajes sintéticos produjeron 16 bloques válidos; cálculos básicos y derivados aprobados sin valores negativos; build, TypeScript y lint completados; existencia manual de tablas y RPC confirmada.
+- **Pendientes identificados:** Validar guardado desde interfaz, persistencia real y recarga de los 16 bloques, ley de corte y curvas tonelaje-ley.
+- **Siguiente acción registrada:** Completar Generar → Guardar → Persistir Variables → Recargar → Visualizar bloques persistidos.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 006.
+
+### Sesión 007 — Autenticación y administración inicial
+
+- **Fecha:** 08-11-2026.
+- **Objetivo trabajado:** Implementar autenticación, administración de grupos y separación entre proyectos docentes y proyectos de estudiantes.
+- **Decisiones tomadas:** Modelo histórico `1 usuario = 1 grupo = 1 proyecto`; roles históricos `admin` y `student_group`; administrador con múltiples proyectos propios; grupo aislado en su proyecto.
+- **Implementaciones realizadas:** Supabase Auth SSR, cookies, login, logout, `user_profiles`, `getCurrentProfile()` memoizado, rutas administrativas de grupos/proyectos/avance y tablas `project_members` y `cutoff_runs`.
+- **Validaciones efectuadas:** Login administrativo, carga de perfil, navegación básica y actualización de `auth.users.last_sign_in_at`.
+- **Pendientes identificados:** Validar completamente Grupos, Proyectos y Avance; configurar `SUPABASE_SERVICE_ROLE_KEY`; crear el primer grupo real y probar aislamiento.
+- **Siguiente acción registrada:** Crear un grupo real y validar Admin → Crear grupo → Proyecto → Login → Acceso exclusivo.
+- **Decisión reemplazada:** El modelo `admin/student_group` quedó sustituido por `admin/leader/user` en la bitácora 009.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 007.
+
+### Sesión 008 — Validación de roles y navegación por proyectos
+
+- **Fecha:** 09-11-2026.
+- **Objetivo trabajado:** Transicionar desde la Home mínima hacia navegación por roles y validar la administración de proyectos y grupos.
+- **Decisiones tomadas:** Admin redirige a `/admin/projects`; `student_group` busca su proyecto mediante `project_members`; el Home mínimo dejó de ser el flujo objetivo.
+- **Implementaciones realizadas:** Vista `/admin/projects/[id]`, redirección automática por rol, flujo de creación grupo → proyecto → membresía e indicadores visuales de asignación.
+- **Validaciones efectuadas:** Login administrativo, carga de perfil y existencia física de una membresía para `661_PRO_01`; detalle administrativo compilado y validado estáticamente.
+- **Pendientes identificados:** Confirmar acceso real de estudiantes, configurar `SUPABASE_SERVICE_ROLE_KEY`, validar Avance y eliminar diagnósticos temporales.
+- **Limitación observada:** No se pudo demostrar en producción por qué algunos accesos mostraban que no existía proyecto asignado.
+- **Siguiente acción registrada:** Validar Login estudiante → `project_members` → `project_id` → `/project/[id]`.
+- **Decisión reemplazada:** El flujo histórico de `student_group` fue reemplazado por el modelo `leader/user` en la bitácora 009.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 008.
+
+### Sesión 009 — Rearquitectura de roles y endurecimiento RLS
+
+- **Fecha:** 06-12-2026.
+- **Objetivo trabajado:** Redefinir usuarios y permisos y eliminar la arquitectura heredada basada en `student_group`.
+- **Decisiones tomadas:** Adoptar oficialmente `admin`, `leader`, `user`; jerarquía Admin → Leader → User; trazabilidad de usuarios mediante `created_by`; propiedad de proyectos mediante `owner_id`; reutilización futura de la administración actual de grupos para Leaders.
+- **Implementaciones realizadas:** Limpieza de datos de prueba, incorporación de `created_by`, restricción de roles nueva, función `simkrig_role()`, RLS en `user_profiles`, `projects` y `project_members`, políticas administrativas/leader/user y corrección de `can_access_project()`.
+- **Validaciones efectuadas:** Inventario de tablas, columnas, restricciones, proyectos y usuarios; relación `user_profiles.id` → `auth.users.id`; existencia de `owner_id`; base limpia con único usuario administrador; auditoría y eliminación de políticas públicas heredadas.
+- **Pendientes identificados:** Migrar la interfaz desde `student_group` a `leader`, actualizar componentes/APIs/migraciones históricas e implementar formalmente Administración de Usuarios.
+- **Siguiente acción registrada:** Refactorizar la administración existente mediante `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`, sin crear nuevas pantallas ni rutas.
+- **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 009.
