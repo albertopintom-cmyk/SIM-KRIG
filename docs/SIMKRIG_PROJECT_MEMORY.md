@@ -29,6 +29,9 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Confirmado:** El modelo oficial de usuarios es `admin`, `leader` y `user`.
 - **Confirmado:** `created_by` trazará la propiedad de usuarios y `owner_id` la propiedad de proyectos.
 - **Confirmado:** La administración futura reutilizará `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`, migrando conceptualmente su contenido desde grupos hacia Leaders.
+- **Arquitectura aprobada pendiente de implementación:** El rol `leader` tendrá un Dashboard Leader en `/leader`, limitado a usuarios creados por el Leader y proyectos propios.
+- **Confirmado:** El Dashboard Leader contendrá las tarjetas Usuarios, Proyectos y Avance. Usuarios permitirá crear role=`user`, editar usuarios donde `created_by = auth.uid()`, activar/desactivar usuarios propios y restablecer contraseñas propias. Proyectos permitirá crear, editar y consultar estado de proyectos donde `owner_id = auth.uid()`. Avance permitirá consultar avance y estadísticas de proyectos propios.
+- **Confirmado:** El Dashboard Leader no administra Admins ni otros Leaders, no visualiza usuarios ajenos ni proyectos ajenos y no tiene acceso global. El modelo vigente será: admin con acceso global, leader con usuarios propios y proyectos propios, y user con proyectos asignados mediante `project_members`.
 
 ## Implementaciones validadas
 
@@ -64,11 +67,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
   - Cálculo de variables básicas y derivadas.
   - Persistencia en `estimation_blocks` y `block_variables`.
   - Persistencia desde interfaz y recarga entre sesiones pendientes de validación completa.
-- **Administración — infraestructura heredada implementada, migración pendiente.**
+- **Administración — infraestructura heredada implementada, migraciones y dashboard pendientes.**
   - Rutas existentes: `/admin/groups`, `/admin/projects`, `/admin/progress` y `/admin/projects/[id]`.
   - APIs existentes bajo `/api/admin/groups` y `/api/admin/projects`.
   - Componentes existentes: `GroupCreationForm` y `GroupManagement`.
   - Migración funcional desde `student_group` hacia `leader` pendiente.
+  - Dashboard Leader `/leader` aprobado, pendiente de implementación, con Usuarios, Proyectos y Avance limitados por `created_by`, `owner_id` y `project_members`.
 - **Recursos — no iniciado en estado funcional completo.**
   - Pendientes: análisis económico por ley de corte y curvas tonelaje-ley.
 - **Triangulación y métodos geoestadísticos — pendientes.**
@@ -87,6 +91,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 7. Configurar y validar `SUPABASE_SERVICE_ROLE_KEY` en Vercel para operaciones administrativas privilegiadas.
 8. Implementar formalmente el módulo Administración de Usuarios dentro de la infraestructura existente.
 9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
+10. Implementar el Dashboard Leader en `/leader`, con usuarios propios, proyectos propios y avance propio conforme a la arquitectura aprobada.
 
 ## Riesgos y limitaciones conocidas
 

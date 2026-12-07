@@ -34,7 +34,11 @@ async function HomeRedirect() {
     redirect("/admin");
   }
 
-  if (profile.role !== "leader" && profile.role !== "user") {
+  if (profile.role === "leader") {
+    redirect("/leader");
+  }
+
+  if (profile.role !== "user") {
     return (
       <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
         <div className="mx-auto max-w-4xl">
