@@ -16,7 +16,7 @@ export default async function LeaderLayout({
 
   const links = [
     { label: "Usuarios", href: "/leader/users" },
-    { label: "Proyectos", href: "/leader#proyectos" },
+    { label: "Proyectos", href: "/leader/projects" },
     { label: "Avance", href: "/leader#avance" },
   ];
 

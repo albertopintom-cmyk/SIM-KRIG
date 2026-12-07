@@ -22,8 +22,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const input = typeof body === "object" && body !== null ? body as Record<string, unknown> : {};
   const name = typeof input.name === "string" ? input.name.trim() : "";
   const description = typeof input.description === "string" ? input.description.trim() : "";
-  if (!name || name.length > 100 || description.length > 1000) {
+  const status = typeof input.status === "string" ? input.status : null;
+  if ((!name && status === null) || name.length > 100 || description.length > 1000) {
     return NextResponse.json({ error: "Nombre o descripción no válidos." }, { status: 400 });
+  }
+  if (status !== null && status !== "active" && status !== "inactive") {
+    return NextResponse.json({ error: "El estado del proyecto no es válido." }, { status: 400 });
   }
   const supabase = await createServerSupabaseClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -31,14 +35,35 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const { data: profile, error: profileError } = await supabase.from("user_profiles")
     .select("role, is_active").eq("id", user.id).maybeSingle();
   if (profileError) return NextResponse.json({ error: profileError.message }, { status: 500 });
-  if (profile?.role !== "admin" || !profile.is_active) {
-    return NextResponse.json({ error: "Acceso exclusivo para administradores." }, { status: 403 });
+  if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "leader")) {
+    return NextResponse.json({ error: "Acceso exclusivo para administradores y Leaders activos." }, { status: 403 });
   }
   const admin = createSupabaseAdminClient();
-  const { data: updated, error } = await admin.from("projects").update({
-    name,
-    description,
-  }).eq("id", projectId)
+
+  if (profile.role === "leader") {
+    const { data: ownedProject, error: ownershipError } = await admin
+      .from("projects")
+      .select("id")
+      .eq("id", projectId)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (ownershipError) {
+      return NextResponse.json({ error: `No se pudo verificar la propiedad: ${ownershipError.message}` }, { status: 500 });
+    }
+    if (!ownedProject) {
+      return NextResponse.json({ error: "No puedes modificar un proyecto ajeno." }, { status: 404 });
+    }
+  }
+
+  const updates: Record<string, unknown> = {};
+  if (name) updates.name = name;
+  if (description !== "") updates.description = description;
+  if (status !== null) updates.status = status;
+
+  const { data: updated, error } = await admin
+    .from("projects")
+    .update(updates)
+    .eq("id", projectId)
     .select("id, name, description, status").maybeSingle();
   if (error) return NextResponse.json({ error: `No se pudo actualizar: ${error.message}` }, { status: 500 });
   if (!updated) return NextResponse.json({ error: "No se encontró el proyecto." }, { status: 404 });

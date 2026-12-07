@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
   const { data: profile, error: profileError } = await supabase
     .from("user_profiles").select("role, is_active").eq("id", user.id).maybeSingle();
   if (profileError) return NextResponse.json({ error: profileError.message }, { status: 500 });
-  if (profile?.role !== "admin" || !profile.is_active) {
-    return NextResponse.json({ error: "Acceso exclusivo para administradores." }, { status: 403 });
+  if (!profile?.is_active || (profile.role !== "admin" && profile.role !== "leader")) {
+    return NextResponse.json({ error: "Acceso exclusivo para administradores y Leaders activos." }, { status: 403 });
   }
 
   const admin = createSupabaseAdminClient();
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     name,
     description,
     status: "active",
-    project_type: "teacher",
+    project_type: profile.role === "admin" ? "teacher" : "leader",
     owner_id: user.id,
   }).select("id, name, description, status, project_type, owner_id, last_activity_at").single();
   if (error) return NextResponse.json({ error: `No se pudo crear el proyecto: ${error.message}` }, { status: 500 });

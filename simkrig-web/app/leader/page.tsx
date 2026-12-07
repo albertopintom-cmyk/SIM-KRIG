@@ -48,7 +48,7 @@ export default async function LeaderDashboardPage() {
       description: "Crear, revisar y administrar tus proyectos propios.",
       icon: "P",
       count: `${projectCount} proyecto${projectCount === 1 ? "" : "s"}`,
-      href: "#proyectos",
+      href: "/leader/projects",
     },
     {
       id: "avance",
