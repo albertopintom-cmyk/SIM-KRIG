@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import GroupCreationForm from "@/components/admin/GroupCreationForm";
-import GroupManagement, { type AdminGroup } from "@/components/admin/GroupManagement";
+import GroupManagement, { type AdminLeader } from "@/components/admin/GroupManagement";
 import { getCurrentProfile } from "@/lib/auth/getCurrentProfile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -23,7 +23,7 @@ export default function AdminGroupsPage() {
             <p className="text-sm font-semibold uppercase tracking-wide text-cyan-300">
               ADMINISTRACIÓN
             </p>
-            <h1 className="mt-3 text-3xl font-bold">Crear grupo</h1>
+            <h1 className="mt-3 text-3xl font-bold">Crear Leader</h1>
             <p className="mt-3 text-slate-400">
               Cargando administración…
             </p>
@@ -46,7 +46,7 @@ async function AdminGroupsContent() {
     redirect("/");
   }
 
-  let groups: AdminGroup[] = [];
+  let leaders: AdminLeader[] = [];
   let existingProjects: ExistingProjectOption[] = [];
   let errorMessage: string | null = null;
 
@@ -55,9 +55,9 @@ async function AdminGroupsContent() {
     const { data: profiles, error: groupsError } = await admin
       .from("user_profiles")
       .select("id, username, display_name, is_active")
-      .eq("role", "student_group")
+      .eq("role", "leader")
       .order("created_at", { ascending: false });
-    if (groupsError) throw new Error(`Consulta user_profiles (grupos): ${groupsError.message}`);
+    if (groupsError) throw new Error(`Consulta user_profiles (leaders): ${groupsError.message}`);
 
     const groupIds = (profiles ?? []).map((group) => group.id);
     const { data: memberships, error: membershipError } = await admin
@@ -91,7 +91,7 @@ async function AdminGroupsContent() {
         projectType: project.project_type,
         assignedGroupId,
         assignedGroupName: assignedGroupId
-          ? profileNameById.get(assignedGroupId) ?? "Grupo existente"
+          ? profileNameById.get(assignedGroupId) ?? "Leader existente"
           : null,
       };
     });
@@ -108,19 +108,19 @@ async function AdminGroupsContent() {
     const projectNames = new Map(
       (assignedProjects ?? []).map((project) => [project.id, project.name]),
     );
-    const projectByGroup = new Map(
+    const projectByLeader = new Map(
       groupMemberships.map((membership) => [
         membership.user_id,
         projectNames.get(membership.project_id) ?? "Sin asignar",
       ]),
     );
-    groups = (profiles ?? []).map((group) => ({
-      id: group.id,
-      groupName: group.display_name ?? group.username,
-      username: group.username,
-      isActive: group.is_active,
-      isAssigned: projectByGroup.has(group.id),
-      projectName: projectByGroup.get(group.id) ?? "Sin asignar",
+    leaders = (profiles ?? []).map((leader) => ({
+      id: leader.id,
+      leaderName: leader.display_name ?? leader.username,
+      username: leader.username,
+      isActive: leader.is_active,
+      isAssigned: projectByLeader.has(leader.id),
+      projectName: projectByLeader.get(leader.id) ?? "Sin asignar",
     }));
   } catch (error) {
     errorMessage =
@@ -132,7 +132,7 @@ async function AdminGroupsContent() {
   if (errorMessage) {
     return (
       <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
-        <h1 className="text-2xl font-bold">Error al cargar Grupos</h1>
+        <h1 className="text-2xl font-bold">Error al cargar Leaders</h1>
         <p className="mt-4 text-red-300" role="alert">{errorMessage}</p>
       </main>
     );
@@ -144,12 +144,12 @@ async function AdminGroupsContent() {
         <p className="text-sm font-semibold uppercase tracking-wide text-cyan-300">
           ADMINISTRACIÓN
         </p>
-        <h1 className="mt-3 text-3xl font-bold">Crear grupo</h1>
+        <h1 className="mt-3 text-3xl font-bold">Crear Leader</h1>
         <p className="mt-3 text-slate-400">
-          Crea y administra grupos. También puedes vincular proyectos existentes sin borrar sus datos.
+          Crea y administra Leaders. También puedes vincular proyectos existentes sin borrar sus datos.
         </p>
         <GroupCreationForm />
-        <GroupManagement groups={groups} existingProjects={existingProjects} />
+        <GroupManagement leaders={leaders} existingProjects={existingProjects} />
       </div>
     </main>
   );

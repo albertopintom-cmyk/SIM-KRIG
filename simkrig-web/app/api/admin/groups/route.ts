@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         (id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id),
       )
     ) {
-      return NextResponse.json({ error: "Debes elegir al menos un grupo para eliminar." }, { status: 400 });
+      return NextResponse.json({ error: "Debes elegir al menos un Leader para eliminar." }, { status: 400 });
     }
 
     const supabase = await createServerSupabaseClient();
@@ -84,11 +84,11 @@ export async function POST(request: NextRequest) {
           .maybeSingle();
 
         if (targetProfileError) {
-          failures.push(`Grupo ${targetUserId}: ${targetProfileError.message}`);
+          failures.push(`Leader ${targetUserId}: ${targetProfileError.message}`);
           continue;
         }
-        if (!targetProfile || targetProfile.role !== "student_group") {
-          failures.push(`El usuario ${targetUserId} no es un grupo válido.`);
+        if (!targetProfile || targetProfile.role !== "leader") {
+          failures.push(`El usuario ${targetUserId} no es un Leader válido.`);
           continue;
         }
 
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
           .eq("user_id", targetUserId);
 
         if (membershipLookupError) {
-          failures.push(`Grupo ${targetUserId}: ${membershipLookupError.message}`);
+          failures.push(`Leader ${targetUserId}: ${membershipLookupError.message}`);
           continue;
         }
 
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
           : { data: [], error: null };
 
         if (assignedProjectsError) {
-          failures.push(`Grupo ${targetUserId}: ${assignedProjectsError.message}`);
+          failures.push(`Leader ${targetUserId}: ${assignedProjectsError.message}`);
           continue;
         }
 
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
             .eq("user_id", targetUserId);
 
           if (memberCleanupError) {
-            failures.push(`Grupo ${targetUserId}: ${memberCleanupError.message}`);
+            failures.push(`Leader ${targetUserId}: ${memberCleanupError.message}`);
             continue;
           }
 
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
             : { error: null };
 
           if (projectCleanupError) {
-            failures.push(`Grupo ${targetUserId}: ${projectCleanupError.message}`);
+            failures.push(`Leader ${targetUserId}: ${projectCleanupError.message}`);
             continue;
           }
         }
@@ -145,24 +145,24 @@ export async function POST(request: NextRequest) {
           .eq("id", targetUserId);
 
         if (profileDeleteError) {
-          failures.push(`Grupo ${targetUserId}: ${profileDeleteError.message}`);
+          failures.push(`Leader ${targetUserId}: ${profileDeleteError.message}`);
           continue;
         }
 
         const { error: authDeleteError } = await admin.auth.admin.deleteUser(targetUserId);
         if (authDeleteError) {
-          failures.push(`Grupo ${targetUserId}: ${authDeleteError.message}`);
+          failures.push(`Leader ${targetUserId}: ${authDeleteError.message}`);
         }
       } catch (error) {
         failures.push(
-          `Grupo ${targetUserId}: ${error instanceof Error ? error.message : "Error inesperado."}`,
+          `Leader ${targetUserId}: ${error instanceof Error ? error.message : "Error inesperado."}`,
         );
       }
     }
 
     if (failures.length > 0) {
       return NextResponse.json(
-        { error: `No se pudieron eliminar todos los grupos: ${failures.join("; ")}` },
+        { error: `No se pudieron eliminar todos los Leaders: ${failures.join("; ")}` },
         { status: 500 },
       );
     }
@@ -170,15 +170,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, deletedCount: requestedUserIds.length });
   }
 
-  const groupName = getText(input.groupName, 100);
+  const leaderName = getText(input.leaderName, 100);
   const username =
     typeof input.username === "string" ? input.username.trim().toLowerCase() : "";
   const projectName = getText(input.projectName, 100);
-  if (!groupName || !projectName || !/^[a-z0-9_]{3,64}$/.test(username) || username === "admin") {
+  if (!leaderName || !projectName || !/^[a-z0-9_]{3,64}$/.test(username) || username === "admin") {
     return NextResponse.json(
       {
         error:
-          "Ingresa un nombre de grupo, un usuario válido (3 a 64 caracteres: letras minúsculas, números o _) y un proyecto.",
+          "Ingresa un nombre de Leader, un usuario válido (3 a 64 caracteres: letras minúsculas, números o _) y un proyecto.",
       },
       { status: 400 },
     );
@@ -269,8 +269,9 @@ export async function POST(request: NextRequest) {
       {
         id: userId,
         username,
-        role: "student_group",
-        display_name: groupName,
+        role: "leader",
+        display_name: leaderName,
+        created_by: user.id,
         is_active: true,
       },
       { onConflict: "id" },
@@ -283,10 +284,10 @@ export async function POST(request: NextRequest) {
       .from("projects")
       .insert({
         name: projectName,
-        description: `Proyecto asignado al grupo ${username}.`,
+        description: `Proyecto asignado al Leader ${username}.`,
         status: "active",
         project_type: "group",
-        owner_id: user.id,
+        owner_id: userId,
       })
       .select("id, name")
       .single();
@@ -331,7 +332,7 @@ export async function POST(request: NextRequest) {
         error:
           cleanupErrors.length > 0
             ? `${failure} No se pudo completar la limpieza: ${cleanupErrors.join("; ")}.`
-            : `${failure} Se eliminaron la cuenta y los datos creados para evitar un grupo incompleto.`,
+            : `${failure} Se eliminaron la cuenta y los datos creados para evitar un Leader incompleto.`,
       },
       { status: 500 },
     );
@@ -339,13 +340,13 @@ export async function POST(request: NextRequest) {
 
   if (!createdProject) {
     return NextResponse.json(
-      { error: "El grupo se creó sin un proyecto asociado." },
+      { error: "El Leader se creó sin un proyecto asociado." },
       { status: 500 },
     );
   }
 
   return NextResponse.json({
-    groupName,
+    leaderName,
     username,
     temporaryPassword,
     projectId: createdProject.id,

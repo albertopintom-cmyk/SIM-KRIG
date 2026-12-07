@@ -59,16 +59,16 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   const admin = createSupabaseAdminClient();
-  const { data: group, error: groupError } = await admin
+  const { data: leader, error: leaderError } = await admin
     .from("user_profiles")
     .select("id, role, is_active")
     .eq("id", userId)
     .maybeSingle();
-  if (groupError) {
-    return NextResponse.json({ error: `No se pudo cargar el grupo: ${groupError.message}` }, { status: 500 });
+  if (leaderError) {
+    return NextResponse.json({ error: `No se pudo cargar el Leader: ${leaderError.message}` }, { status: 500 });
   }
-  if (!group || group.role !== "student_group") {
-    return NextResponse.json({ error: "No se encontró el grupo solicitado." }, { status: 404 });
+  if (!leader || leader.role !== "leader") {
+    return NextResponse.json({ error: "No se encontró el Leader solicitado." }, { status: 404 });
   }
 
   if (action === "delete-group") {
@@ -152,13 +152,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   if (action === "edit-name") {
     const requestedName =
-      typeof body === "object" && body !== null && "groupName" in body
-        ? String(body.groupName ?? "").trim()
+      typeof body === "object" && body !== null && "leaderName" in body
+        ? String(body.leaderName ?? "").trim()
         : "";
 
     if (!requestedName || requestedName.length > 100) {
       return NextResponse.json(
-        { error: "Debes indicar un nombre de grupo válido." },
+        { error: "Debes indicar un nombre de Leader válido." },
         { status: 400 },
       );
     }
@@ -170,12 +170,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     if (updateError) {
       return NextResponse.json(
-        { error: `No se pudo actualizar el nombre del grupo: ${updateError.message}` },
+        { error: `No se pudo actualizar el nombre del Leader: ${updateError.message}` },
         { status: 500 },
       );
     }
 
-    return NextResponse.json({ success: true, groupName: requestedName });
+    return NextResponse.json({ success: true, leaderName: requestedName });
   }
 
   if (action === "activate") {
@@ -308,7 +308,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         );
       }
 
-      if (!previousAssignee || previousAssignee.role !== "student_group") {
+      if (!previousAssignee || previousAssignee.role !== "leader") {
         return NextResponse.json(
           { error: "El proyecto está asociado a un usuario que no es un grupo. No se modificó la asignación." },
           { status: 409 },
@@ -404,7 +404,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     if (targetError) {
       return NextResponse.json({ error: `No se pudo validar el grupo destino: ${targetError.message}` }, { status: 500 });
     }
-    if (!targetGroup || targetGroup.role !== "student_group") {
+    if (!targetGroup || targetGroup.role !== "leader") {
       return NextResponse.json({ error: "No se encontró un grupo válido como destino." }, { status: 404 });
     }
 
@@ -561,10 +561,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
       .from("projects")
       .insert({
         name: resetName,
-        description: `Proyecto reiniciado para el grupo ${userId}.`,
+        description: `Proyecto reiniciado para el Leader ${userId}.`,
         status: "active",
         project_type: "group",
-        owner_id: user.id,
+        owner_id: userId,
       })
       .select("id, name")
       .single();
@@ -626,10 +626,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
       .from("projects")
       .insert({
         name: projectName,
-        description: `Proyecto asignado al grupo ${userId}.`,
+        description: `Proyecto asignado al Leader ${userId}.`,
         status: "active",
         project_type: "group",
-        owner_id: user.id,
+        owner_id: userId,
       })
       .select("id, name")
       .single();
@@ -671,7 +671,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ success: true, projectId: createdProject.id, projectName: createdProject.name });
   }
 
-  if (!group.is_active) {
+  if (!leader.is_active) {
     return NextResponse.json({ error: "El grupo está desactivado." }, { status: 409 });
   }
   const temporaryPassword = randomBytes(18).toString("base64url");

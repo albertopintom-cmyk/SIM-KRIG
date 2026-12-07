@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 
-export type AdminGroup = {
+export type AdminLeader = {
   id: string;
-  groupName: string;
+  leaderName: string;
   username: string;
   isActive: boolean;
   isAssigned: boolean;
@@ -28,10 +28,10 @@ type ActivityEntry = {
 };
 
 export default function GroupManagement({
-  groups,
+  leaders,
   existingProjects,
 }: {
-  groups: AdminGroup[];
+  leaders: AdminLeader[];
   existingProjects: ExistingProjectOption[];
 }) {
   const [results, setResults] = useState<Record<string, string>>({});
@@ -46,10 +46,10 @@ export default function GroupManagement({
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
 
   const filteredGroups = useMemo(() => {
-    if (filter === "active") return groups.filter((group) => group.isActive);
-    if (filter === "inactive") return groups.filter((group) => !group.isActive);
-    return groups;
-  }, [filter, groups]);
+    if (filter === "active") return leaders.filter((leader) => leader.isActive);
+    if (filter === "inactive") return leaders.filter((leader) => !leader.isActive);
+    return leaders;
+  }, [filter, leaders]);
 
   const selectedCount = useMemo(
     () => Object.values(selectedGroupIds).filter(Boolean).length,
@@ -67,7 +67,7 @@ export default function GroupManagement({
     window.location.reload();
   }
 
-  async function runResetPassword(group: AdminGroup) {
+  async function runResetPassword(group: AdminLeader) {
     setPendingId(group.id);
     setErrors((previous) => ({ ...previous, [group.id]: "" }));
     try {
@@ -94,23 +94,23 @@ export default function GroupManagement({
       if (temporaryPassword !== null) {
         setResults((previous) => ({ ...previous, [group.id]: temporaryPassword }));
       }
-      pushActivity(`Se reestableció la contraseña del grupo ${group.groupName}.`);
+      pushActivity(`Se reestableció la contraseña del Leader ${group.leaderName}.`);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al restablecer contraseña del grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al restablecer contraseña del Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runToggleActive(group: AdminGroup, nextActive: boolean) {
+  async function runToggleActive(group: AdminLeader, nextActive: boolean) {
     const action = nextActive ? "activate" : "deactivate";
     const actionText = nextActive ? "reactivó" : "desactivó";
 
     if (
       !nextActive &&
-      !window.confirm(`¿Desactivar el grupo "${group.groupName}"? Perderá el acceso al proyecto.`)
+      !window.confirm(`¿Desactivar el Leader "${group.leaderName}"? Perderá el acceso al proyecto.`)
     ) {
       return;
     }
@@ -128,22 +128,22 @@ export default function GroupManagement({
         const message =
           typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
             ? result.error
-            : `No se pudo ${nextActive ? "reactivar" : "desactivar"} el grupo.`;
+            : `No se pudo ${nextActive ? "reactivar" : "desactivar"} el Leader.`;
         throw new Error(message);
       }
-      pushActivity(`Se ${actionText} el grupo ${group.groupName}.`);
+      pushActivity(`Se ${actionText} el Leader ${group.leaderName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al ${nextActive ? "reactivar" : "desactivar"} ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al ${nextActive ? "reactivar" : "desactivar"} ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runEditName(group: AdminGroup) {
-    const nextName = (nameDrafts[group.id] ?? group.groupName).trim();
+  async function runEditName(group: AdminLeader) {
+    const nextName = (nameDrafts[group.id] ?? group.leaderName).trim();
     if (!nextName) {
       setErrors((previous) => ({ ...previous, [group.id]: "Debes indicar un nombre válido." }));
       return;
@@ -154,7 +154,7 @@ export default function GroupManagement({
       const response = await fetch(`/api/admin/groups/${group.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "edit-name", groupName: nextName }),
+        body: JSON.stringify({ action: "edit-name", leaderName: nextName }),
       });
       const result: unknown = await response.json();
       if (!response.ok) {
@@ -164,18 +164,18 @@ export default function GroupManagement({
             : "No se pudo actualizar el nombre.";
         throw new Error(message);
       }
-      pushActivity(`Se actualizó el nombre del grupo ${group.groupName} a ${nextName}.`);
+      pushActivity(`Se actualizó el nombre del Leader ${group.leaderName} a ${nextName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al actualizar el nombre del grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al actualizar el nombre del Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runAssignProject(group: AdminGroup) {
+  async function runAssignProject(group: AdminLeader) {
     const projectName = (assignmentDrafts[group.id] ?? "").trim();
     if (!projectName) {
       setErrors((previous) => ({ ...previous, [group.id]: "Debes escribir el nombre del proyecto." }));
@@ -197,18 +197,18 @@ export default function GroupManagement({
             : "No se pudo asignar el proyecto.";
         throw new Error(message);
       }
-      pushActivity(`Se asignó el proyecto ${projectName} al grupo ${group.groupName}.`);
+      pushActivity(`Se asignó el proyecto ${projectName} al Leader ${group.leaderName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al asignar proyecto al grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al asignar proyecto al Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runAssignExistingProject(group: AdminGroup) {
+  async function runAssignExistingProject(group: AdminLeader) {
     const projectId = existingProjectSelections[group.id] ?? "";
     if (!projectId) {
       setErrors((previous) => ({
@@ -230,8 +230,8 @@ export default function GroupManagement({
       !window.confirm(
         `Este cambio ${
           transfersProject
-            ? `moverá "${selectedProject?.name}" desde ${selectedProject?.assignedGroupName ?? "otro grupo"}`
-            : `asignará "${selectedProject?.name}" al grupo`
+            ? `moverá "${selectedProject?.name}" desde ${selectedProject?.assignedGroupName ?? "otro Leader"}`
+            : `asignará "${selectedProject?.name}" al Leader`
         }${replacesGroupProject ? ` y reemplazará el proyecto actual "${currentProjectName}"` : ""}. Los proyectos y sus datos no se eliminarán. ¿Continuar?`,
       )
     ) {
@@ -256,21 +256,21 @@ export default function GroupManagement({
       }
 
       const projectName = existingProjects.find((project) => project.id === projectId)?.name;
-      pushActivity(`Se vinculó el proyecto existente ${projectName ?? ""} al grupo ${group.groupName}.`);
+      pushActivity(`Se vinculó el proyecto existente ${projectName ?? ""} al Leader ${group.leaderName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al vincular proyecto existente al grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al vincular proyecto existente al Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runReassignProject(group: AdminGroup) {
+  async function runReassignProject(group: AdminLeader) {
     const targetUserId = reassignTargets[group.id] ?? "";
     if (!targetUserId) {
-      setErrors((previous) => ({ ...previous, [group.id]: "Debes elegir otro grupo como destino." }));
+      setErrors((previous) => ({ ...previous, [group.id]: "Debes elegir otro Leader como destino." }));
       return;
     }
 
@@ -289,20 +289,20 @@ export default function GroupManagement({
             : "No se pudo reasignar el proyecto.";
         throw new Error(message);
       }
-      const targetGroup = groups.find((candidate) => candidate.id === targetUserId);
-      pushActivity(`Se movió el proyecto del grupo ${group.groupName} a ${targetGroup?.groupName ?? "otro grupo"}.`);
+      const targetGroup = leaders.find((candidate) => candidate.id === targetUserId);
+      pushActivity(`Se movió el proyecto del Leader ${group.leaderName} a ${targetGroup?.leaderName ?? "otro Leader"}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al reasignar proyecto del grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al reasignar proyecto del Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runResetProject(group: AdminGroup) {
-    if (!window.confirm(`¿Reiniciar el proyecto del grupo "${group.groupName}"? Se creará un nuevo proyecto y se transferirá la asignación.`)) {
+  async function runResetProject(group: AdminLeader) {
+    if (!window.confirm(`¿Reiniciar el proyecto del Leader "${group.leaderName}"? Se creará un nuevo proyecto y se transferirá la asignación.`)) {
       return;
     }
 
@@ -321,20 +321,20 @@ export default function GroupManagement({
             : "No se pudo reiniciar el proyecto.";
         throw new Error(message);
       }
-      pushActivity(`Se reinició el proyecto del grupo ${group.groupName}.`);
+      pushActivity(`Se reinició el proyecto del Leader ${group.leaderName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al reiniciar proyecto del grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al reiniciar proyecto del Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
   }
 
-  async function runDeleteGroup(group: AdminGroup) {
+  async function runDeleteLeader(group: AdminLeader) {
     const confirmed = window.confirm(
-      `¿Eliminar definitivamente al grupo "${group.groupName}"? Esta acción borrará su cuenta, perfil y proyecto asociado.`,
+      `¿Eliminar definitivamente al Leader "${group.leaderName}"? Esta acción borrará su cuenta, perfil y proyecto asociado.`,
     );
     if (!confirmed) {
       return;
@@ -352,15 +352,15 @@ export default function GroupManagement({
         const message =
           typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
             ? result.error
-            : "No se pudo eliminar el grupo.";
+            : "No se pudo eliminar el Leader.";
         throw new Error(message);
       }
-      pushActivity(`Se eliminó el grupo ${group.groupName}.`);
+      pushActivity(`Se eliminó el Leader ${group.leaderName}.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
       setErrors((previous) => ({ ...previous, [group.id]: message }));
-      pushActivity(`Error al eliminar el grupo ${group.groupName}: ${message}`, "error");
+      pushActivity(`Error al eliminar el Leader ${group.leaderName}: ${message}`, "error");
     } finally {
       setPendingId(null);
     }
@@ -375,7 +375,7 @@ export default function GroupManagement({
       return;
     }
 
-    if (!window.confirm(`¿Eliminar ${selectedIds.length} grupos seleccionados?`)) {
+    if (!window.confirm(`¿Eliminar ${selectedIds.length} Leaders seleccionados?`)) {
       return;
     }
 
@@ -391,10 +391,10 @@ export default function GroupManagement({
         const message =
           typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
             ? result.error
-            : "No se pudieron eliminar los grupos seleccionados.";
+            : "No se pudieron eliminar los Leaders seleccionados.";
         throw new Error(message);
       }
-      pushActivity(`Se eliminaron ${selectedIds.length} grupos en lote.`);
+      pushActivity(`Se eliminaron ${selectedIds.length} Leaders en lote.`);
       await refreshAfterAction();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error inesperado.";
@@ -408,7 +408,7 @@ export default function GroupManagement({
   return (
     <section className="mt-12 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Grupos</h2>
+        <h2 className="text-xl font-semibold">Leaders</h2>
         <div className="flex flex-wrap items-center gap-2">
           {(["all", "active", "inactive"] as GroupFilter[]).map((value) => (
             <button
@@ -463,7 +463,7 @@ export default function GroupManagement({
       </div>
 
       {filteredGroups.length === 0 ? (
-        <p className="mt-4 text-slate-400">No hay grupos en este filtro.</p>
+        <p className="mt-4 text-slate-400">No hay Leaders en este filtro.</p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
           <div className="overflow-x-auto">
@@ -473,7 +473,7 @@ export default function GroupManagement({
                   <th className="px-4 py-3">
                     <span className="sr-only">Seleccionar</span>
                   </th>
-                  <th className="px-4 py-3">Grupo</th>
+                  <th className="px-4 py-3">Leader</th>
                   <th className="px-4 py-3">Usuario</th>
                   <th className="px-4 py-3">Proyecto</th>
                   <th className="px-4 py-3">Estado</th>
@@ -501,7 +501,7 @@ export default function GroupManagement({
                         <input
                           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-cyan-400 focus:outline-none"
                           onChange={(event) => setNameDrafts((previous) => ({ ...previous, [group.id]: event.target.value }))}
-                          value={nameDrafts[group.id] ?? group.groupName}
+                          value={nameDrafts[group.id] ?? group.leaderName}
                         />
                       </div>
                     </td>
@@ -542,7 +542,7 @@ export default function GroupManagement({
                                 ? `asignado a ${project.assignedGroupName}`
                                 : project.projectType === "teacher"
                                   ? "docente/legado"
-                                  : "grupo"})
+                                  : "leader"})
                             </option>
                           ))}
                         </select>
@@ -581,7 +581,7 @@ export default function GroupManagement({
                         </button>
                         <button
                           className="rounded-md border border-violet-500 px-2 py-2 text-xs text-violet-200 disabled:opacity-50"
-                          disabled={pendingId === group.id || !group.isAssigned || groups.length < 2}
+                          disabled={pendingId === group.id || !group.isAssigned || leaders.length < 2}
                           onClick={() => void runReassignProject(group)}
                           type="button"
                         >
@@ -617,7 +617,7 @@ export default function GroupManagement({
                         <button
                           className="rounded-md border border-red-500 px-2 py-2 text-xs text-red-200 disabled:opacity-50"
                           disabled={pendingId === group.id}
-                          onClick={() => void runDeleteGroup(group)}
+                          onClick={() => void runDeleteLeader(group)}
                           type="button"
                         >
                           Eliminar

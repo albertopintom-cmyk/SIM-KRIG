@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-type CreatedGroup = {
-  groupName: string;
+type CreatedLeader = {
+  leaderName: string;
   username: string;
   temporaryPassword: string;
   projectId: string;
@@ -11,10 +11,10 @@ type CreatedGroup = {
 };
 
 export default function GroupCreationForm() {
-  const [groupName, setGroupName] = useState("");
+  const [leaderName, setLeaderName] = useState("");
   const [username, setUsername] = useState("");
   const [projectName, setProjectName] = useState("");
-  const [createdGroup, setCreatedGroup] = useState<CreatedGroup | null>(null);
+  const [createdLeader, setCreatedLeader] = useState<CreatedLeader | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -26,13 +26,13 @@ export default function GroupCreationForm() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
-    setCreatedGroup(null);
+    setCreatedLeader(null);
 
     try {
       const response = await fetch("/api/admin/groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ groupName, username, projectName }),
+        body: JSON.stringify({ leaderName, username, projectName }),
       });
       const result: unknown = await response.json();
 
@@ -43,7 +43,7 @@ export default function GroupCreationForm() {
           "error" in result &&
           typeof result.error === "string"
             ? result.error
-            : "No se pudo crear el grupo.";
+            : "No se pudo crear el Leader.";
         throw new Error(message);
       }
 
@@ -52,8 +52,8 @@ export default function GroupCreationForm() {
         result === null ||
         !("username" in result) ||
         typeof result.username !== "string" ||
-        !("groupName" in result) ||
-        typeof result.groupName !== "string" ||
+        !("leaderName" in result) ||
+        typeof result.leaderName !== "string" ||
         !("temporaryPassword" in result) ||
         typeof result.temporaryPassword !== "string" ||
         !("projectId" in result) ||
@@ -64,21 +64,21 @@ export default function GroupCreationForm() {
         throw new Error("El servidor devolvió una respuesta inválida.");
       }
 
-      setCreatedGroup({
-        groupName: result.groupName,
+      setCreatedLeader({
+        leaderName: result.leaderName,
         username: result.username,
         temporaryPassword: result.temporaryPassword,
         projectId: result.projectId,
         projectName: result.projectName,
       });
-      setGroupName("");
+      setLeaderName("");
       setUsername("");
       setProjectName("");
     } catch (error) {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "No se pudo crear el grupo por un error inesperado.",
+          : "No se pudo crear el Leader por un error inesperado.",
       );
     } finally {
       setIsSubmitting(false);
@@ -89,14 +89,14 @@ export default function GroupCreationForm() {
     <section className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
       <form className="space-y-5" onSubmit={(event) => void handleSubmit(event)}>
         <label className="flex flex-col gap-2 text-sm text-slate-300">
-          Nombre Grupo
+          Nombre del Leader
           <input
             className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
             maxLength={100}
-            onChange={(event) => setGroupName(event.target.value)}
-            placeholder="Ejemplo: EY001 - Grupo 1"
+            onChange={(event) => setLeaderName(event.target.value)}
+            placeholder="Ejemplo: Leader 1"
             required
-            value={groupName}
+            value={leaderName}
           />
         </label>
         <label className="flex flex-col gap-2 text-sm text-slate-300">
@@ -119,7 +119,7 @@ export default function GroupCreationForm() {
             className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 focus:border-cyan-400 focus:outline-none"
             maxLength={100}
             onChange={(event) => setProjectName(event.target.value)}
-            placeholder="Ejemplo: Proyecto Grupo 1"
+            placeholder="Ejemplo: Proyecto Leader 1"
             required
             value={projectName}
           />
@@ -137,39 +137,39 @@ export default function GroupCreationForm() {
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Creando grupo..." : "Crear grupo"}
+          {isSubmitting ? "Creando Leader..." : "Crear Leader"}
         </button>
       </form>
 
-      {createdGroup && (
+      {createdLeader && (
         <section
           aria-live="polite"
           className="mt-8 rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-5"
           role="status"
         >
           <h2 className="text-lg font-semibold text-emerald-200">
-            Grupo creado correctamente
+            Leader creado correctamente
           </h2>
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="text-sm text-slate-400">Grupo</dt>
-              <dd className="mt-1 text-slate-100">{createdGroup.groupName}</dd>
+              <dt className="text-sm text-slate-400">Leader</dt>
+              <dd className="mt-1 text-slate-100">{createdLeader.leaderName}</dd>
             </div>
             <div>
               <dt className="text-sm text-slate-400">Usuario</dt>
               <dd className="mt-1 font-mono text-slate-100">
-                {createdGroup.username}
+                {createdLeader.username}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-slate-400">Contraseña temporal</dt>
               <dd className="mt-1 break-all font-mono text-slate-100">
-                {createdGroup.temporaryPassword}
+                {createdLeader.temporaryPassword}
               </dd>
             </div>
             <div className="sm:col-span-2">
               <dt className="text-sm text-slate-400">Proyecto</dt>
-              <dd className="mt-1 text-slate-100">{createdGroup.projectName}</dd>
+              <dd className="mt-1 text-slate-100">{createdLeader.projectName}</dd>
             </div>
             <div className="sm:col-span-2">
               <dt className="text-sm text-slate-400">Estado de asignación</dt>

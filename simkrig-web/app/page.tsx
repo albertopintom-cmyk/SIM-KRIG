@@ -34,7 +34,7 @@ async function HomeRedirect() {
     redirect("/admin/projects");
   }
 
-  if (profile.role !== "student_group") {
+  if (profile.role !== "leader" && profile.role !== "user") {
     return (
       <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
         <div className="mx-auto max-w-4xl">
@@ -72,7 +72,7 @@ async function HomeRedirect() {
           <p className="mt-4 text-slate-300">
             La cuenta está activa, pero aún no está vinculada a un proyecto.
             El administrador debe asignarle un proyecto desde la sección
-            “Grupos” antes de que puedas trabajar.
+            “Líderes” antes de que puedas trabajar.
           </p>
           <p className="mt-4 text-sm text-slate-400">
             Usuario para informar al administrador:{" "}
