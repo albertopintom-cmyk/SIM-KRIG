@@ -48,6 +48,7 @@ export default function LoginForm() {
       }
 
       router.replace("/");
+      router.refresh();
     } catch (error) {
       console.error(error);
       setErrorMessage(
