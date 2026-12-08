@@ -224,7 +224,12 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
               </tr>
             </thead>
             <tbody>
-              {users.map((user) => (
+              {users.map((user) => {
+                const assignedProjectCount =
+                  Number.isSafeInteger(user.assignedProjectCount) && user.assignedProjectCount >= 0
+                    ? user.assignedProjectCount
+                    : 0;
+                return (
                 <tr key={user.id} className="border-t border-slate-800">
                   <td className="px-4 py-4">{user.displayName}</td>
                   <td className="px-4 py-4 font-mono text-slate-300">{user.username}</td>
@@ -234,25 +239,36 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                     </span>
                   </td>
                   <td className="min-w-64 px-4 py-4">
-                    {user.assignedProjectCount > 0 ? (
+                    {assignedProjectCount > 0 ? (
                       <details className="mb-3 text-xs">
                         <summary className="cursor-pointer text-slate-300">
-                          {user.assignedProjectCount} proyecto{user.assignedProjectCount === 1 ? "" : "s"} asignado{user.assignedProjectCount === 1 ? "" : "s"}
+                          {assignedProjectCount} proyecto{assignedProjectCount === 1 ? "" : "s"} asignado{assignedProjectCount === 1 ? "" : "s"}
                         </summary>
                         <ul className="mt-2 space-y-2 pl-4 text-slate-400">
-                          {user.assignedProjects.map((project) => (
-                            <li key={project.id} className="flex items-center justify-between gap-2">
-                              <span>{project.name}</span>
-                              <button
-                                className="rounded border border-red-500/70 px-2 py-1 text-red-200 disabled:opacity-50"
-                                disabled={pendingId !== null}
-                                onClick={() => void removeAssignment(user.id, project.id)}
-                                type="button"
-                              >
-                                Quitar
-                              </button>
-                            </li>
-                          ))}
+                          {Array.isArray(user.assignedProjects)
+                            ? user.assignedProjects.map((project, index) => {
+                                const projectId = typeof project?.id === "string" ? project.id : null;
+                                return (
+                                  <li key={projectId ?? `project-${index}`} className="flex items-center justify-between gap-2">
+                                    <span>
+                                      {typeof project?.name === "string" ? project.name : "Proyecto sin nombre"}
+                                    </span>
+                                    <button
+                                      className="rounded border border-red-500/70 px-2 py-1 text-red-200 disabled:opacity-50"
+                                      disabled={pendingId !== null || projectId === null}
+                                      onClick={() => {
+                                        if (projectId) {
+                                          void removeAssignment(user.id, projectId);
+                                        }
+                                      }}
+                                      type="button"
+                                    >
+                                      Quitar
+                                    </button>
+                                  </li>
+                                );
+                              })
+                            : []}
                         </ul>
                       </details>
                     ) : (
@@ -270,9 +286,12 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                         <option
                           key={project.id}
                           value={project.id}
-                          disabled={user.assignedProjects.some((assigned) => assigned.id === project.id)}
+                          disabled={
+                            Array.isArray(user.assignedProjects) &&
+                            user.assignedProjects.some((assigned) => assigned?.id === project.id)
+                          }
                         >
-                          {project.name}
+                          {typeof project?.name === "string" ? project.name : "Proyecto sin nombre"}
                         </option>
                       ))}
                     </select>
@@ -311,7 +330,8 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
               {users.length === 0 && (
                 <tr>
                   <td className="px-4 py-8 text-center text-slate-400" colSpan={6}>

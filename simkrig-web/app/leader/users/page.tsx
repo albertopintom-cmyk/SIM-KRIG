@@ -90,21 +90,21 @@ export default async function LeaderUsersPage() {
   }
 
   const users: LeaderUser[] = ownUsers.map((user) => {
-    const assignedProjects = assignedProjectsByUserId.get(user.id) ?? [];
+    const assignedProjects = assignedProjectsByUserId.get(user.id);
     return {
       id: user.id,
       username: user.username,
       displayName: user.display_name ?? user.username,
       isActive: user.is_active,
       createdAt: user.created_at,
-      assignedProjectCount: assignedProjects.length,
-      assignedProjects,
+      assignedProjectCount: Array.isArray(assignedProjects) ? assignedProjects.length : 0,
+      assignedProjects: assignedProjects ?? [],
     };
   });
 
   const projects = (projectsResult.data ?? []).map((project) => ({
     id: project.id,
-    name: project.name,
+    name: typeof project?.name === "string" ? project.name : "Proyecto sin nombre",
   }));
 
   return (

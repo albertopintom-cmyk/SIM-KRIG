@@ -234,3 +234,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Implementaciones realizadas:** `app/leader/users/page.tsx` consulta `project_members` con la relación `projects(name)` y agrupa todas las membresías por usuario; calcula `assignedProjectCount`. `LeaderUserManager.tsx` muestra el total singular/plural y una lista desplegable de nombres, permite agregar múltiples proyectos y quitarlos individualmente. La API agrega idempotentemente por `(user_id, project_id)` y elimina por ambos campos. Se añadió una migración que sustituye las restricciones únicas de cada columna por una clave primaria compuesta.
 - **Validaciones efectuadas:** ESLint dirigido a los tres archivos modificados y `tsc --noEmit` completaron correctamente. La búsqueda en la vista, componente y API Leader no encontró `currentProject`, `project_members[0]`, `Actual:` ni llamadas a `single()`/`maybeSingle()` sobre `project_members`. No se aplicó ni se probó la migración contra Supabase.
 - **Pendientes identificados:** Aplicar y validar la migración en Supabase; probar con datos reales al menos dos proyectos por usuario; completar el soporte N:N restante en Admin → Usuarios y `/my-projects`.
+
+### Sesión 011 — Guards defensivos en Leader → Usuarios
+
+- **Fecha:** 08-12-2026.
+- **Objetivo trabajado:** Investigar el fallo de renderización React #441 reportado en `/leader/users` después del cambio a membresías múltiples.
+- **Decisiones tomadas:** Validar arrays, conteos y nombres de proyecto antes de usarlos/renderizarlos; no atribuir un valor runtime específico sin stack trace o payload de producción.
+- **Implementaciones realizadas:** La página calcula el conteo solo si la colección es un array y proporciona `[]` como fallback. El componente valida `assignedProjectCount`, protege el mapeo de membresías y renderiza nombres solo si son strings; valida también el nombre de las opciones de proyecto.
+- **Validaciones efectuadas:** ESLint dirigido y `tsc --noEmit` completaron correctamente. La revisión de los dos archivos no encontró `{project}` ni `{membership.projects}` como hijos directos. El error reportado no se reprodujo localmente y no se proporcionó payload/stack trace.
+- **Pendientes identificados:** Si el error persiste tras desplegar los guards, capturar el stack trace y los valores reales serializados de `assignedProjectCount`, `assignedProjects` y `project.name` para identificar la causa exacta.
