@@ -236,12 +236,6 @@ async function AdminProjectDetail({
             >
               Abrir espacio de trabajo
             </Link>
-            <Link
-              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-cyan-400"
-              href="/modules/polygons"
-            >
-              Módulo de polígonos
-            </Link>
           </div>
         </header>
 
@@ -267,13 +261,6 @@ async function AdminProjectDetail({
                 <span className="mt-3 inline-block text-sm text-cyan-300">Abrir módulo →</span>
               </Link>
             ))}
-            <Link
-              className="rounded-xl border border-slate-800 bg-slate-900 p-5 transition hover:border-cyan-400"
-              href="/modules/polygons"
-            >
-              <h3 className="font-semibold">Polígonos de influencia</h3>
-              <span className="mt-3 inline-block text-sm text-cyan-300">Abrir módulo →</span>
-            </Link>
           </div>
         </section>
 

@@ -1,3 +1,5 @@
+// Geometric primitives and historical polygon-method labels are retained for reuse.
+// The influence-polygon workflow is suspended and these methods are not active roadmap items.
 export type Point = {
   id: string;
   x: number;

@@ -7,8 +7,11 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Confirmado:** El proyecto fue iniciado y su definición conceptual inicial fue aprobada en la bitácora 001 del 31-10-2026.
 - **Confirmado:** SIM-KRIG es una plataforma web de simulación y evaluación de recursos minerales basada en proyectos.
 - **Confirmado:** La arquitectura real implementada utiliza GitHub, Vercel, Next.js con TypeScript y App Router, Tailwind CSS, Supabase, PostgreSQL y despliegue de producción en `sim-krig.vercel.app`.
+- **Confirmado:** El módulo inicial vigente es Datos.
+- **SUSPENDIDO:** Polígonos de Influencia queda fuera de la planificación activa. Motivo: metodología en revisión. Se mantendrá como antecedente histórico y código potencialmente reutilizable hasta completar la revisión de normativa, estándares de estimación y definición oficial del flujo geoestadístico.
+- **Pendiente:** La metodología geoestadística oficial está por definirse después de esa revisión. No se ha seleccionado ni incorporado una metodología sustituta.
 - **Reemplazada:** La prioridad inicial de iniciar por la generación de polígonos de influencia fue reemplazada por una arquitectura centrada en proyectos y por el módulo funcional Datos.
-- **Confirmado:** El flujo objetivo vigente es Proyecto → Datos → Tablas → Visualización → Geoestadística → Recursos → Reportes.
+- **Confirmado:** El flujo objetivo vigente es Proyecto → Datos → Tablas → Visualización → Geoestadística (metodología oficial pendiente) → Recursos → Reportes.
 - **Confirmado:** Se implementó Supabase Auth con login, logout, perfiles de usuario, navegación por roles y separación de espacios administrativos y de proyectos.
 - **Confirmado:** El modelo oficial vigente de roles es `admin`, `leader` y `user`, organizado jerárquicamente como Admin → Leader → User.
 - **Confirmado:** El control de acceso utiliza RLS y la función `can_access_project()` para integrar proyectos, archivos, sondajes, bloques y variables.
@@ -21,9 +24,10 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Confirmado:** Ningún cálculo o metodología existirá fuera de un proyecto.
 - **Reemplazada:** El diseño inicial basado en módulos metodológicos visibles desde la página principal fue reemplazado por navegación centrada en proyectos.
 - **Confirmado:** El módulo funcional inicial vigente es Datos, responsable de carga, validación, visualización inicial y gestión de archivos.
-- **Confirmado:** La entidad principal de datos para la interfaz de sondajes es `Drillhole`, independiente de los polígonos.
+- **SUSPENDIDO:** Polígonos de Influencia no forma parte del roadmap vigente. La decisión no selecciona ni condiciona desarrollos futuros a un método alternativo.
+- **Confirmado:** La entidad principal de datos para la interfaz de sondajes es `Drillhole`.
 - **Confirmado:** La importación Excel de sondajes se realiza en cliente con SheetJS.
-- **Confirmado:** El flujo docente previsto para cálculo será Datos → Tablas → Visualización → Geoestadística → Recursos.
+- **Confirmado:** El flujo docente previsto para cálculo será Datos → Tablas → Visualización → Geoestadística (método oficial pendiente de definición) → Recursos.
 - **Confirmado:** Los bloques de estimación constituyen una unidad de estimación almacenada mediante `estimation_blocks` y `block_variables`.
 - **Confirmado:** Las variables de un bloque pueden incluir Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
 - **Confirmado:** El modelo oficial de usuarios es `admin`, `leader` y `user`.
@@ -42,7 +46,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Validado:** Repositorio GitHub operativo, pipeline GitHub → Vercel, aplicación Next.js desplegada y Supabase/PostgreSQL operativos.
 - **Validado:** Gestión dinámica de proyectos y navegación `/project/[id]`.
 - **Validado:** Módulo Datos, carga masiva de Excel, vista previa, validación de columnas y resumen de sondajes.
-- **Validado:** Gestión manual de sondajes, visualización en canvas SVG, asociación con polígonos y Auto-Fit Extents.
+- **Validado históricamente; no activo:** Gestión manual de sondajes, visualización en canvas SVG, asociación con polígonos y Auto-Fit Extents.
 - **Validado:** Importación e integración de sondajes reales y visualización espacial.
 - **Validado:** Generación automática de bloques rectangulares a partir de una malla de cuatro sondajes vecinos.
 - **Validado:** Cálculo de Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
@@ -84,10 +88,11 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
   - La navegación no asumirá una única asignación ni redirigirá automáticamente a `/project/[id]`.
 - **Recursos — no iniciado en estado funcional completo.**
   - Pendientes: análisis económico por ley de corte y curvas tonelaje-ley.
-- **Triangulación y métodos geoestadísticos — pendientes.**
-  - Triangulación automática desde sondajes.
-  - Voronoi/Thiessen, Convex Hull y Alpha Shape.
-  - Métodos profesionales futuros fuera del alcance inmediato.
+- **Metodología geoestadística — SUSPENDIDO; definición pendiente.**
+  - Motivo: metodología en revisión.
+  - Decisión: fuera de la planificación activa hasta completar la revisión de normativa, estándares de estimación y definición oficial del flujo geoestadístico.
+  - Las propuestas metodológicas de sesiones anteriores se conservan solo como antecedentes; no son etapas obligatorias ni roadmap vigente.
+  - No se ha incorporado una metodología de reemplazo.
 
 ## Pendientes prioritarios
 
@@ -102,6 +107,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
 10. Implementar el Dashboard Leader en `/leader`, con usuarios propios, proyectos propios y avance propio conforme a la arquitectura aprobada.
 11. **Parcialmente implementado:** Leader → Usuarios admite asignaciones múltiples en código. Aplicar y verificar la migración N:N en Supabase; completar la adaptación de Admin → Usuarios y `/my-projects` y validar el flujo integral.
+12. Revisar normativa y estándares de estimación para definir oficialmente la metodología geoestadística; no activar Polígonos de Influencia ni seleccionar reemplazos antes de esa definición.
 
 ## Riesgos y limitaciones conocidas
 
@@ -111,6 +117,9 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Riesgo de acceso:** El acceso extremo a extremo de los usuarios asignados a proyectos requiere evidencia observable sobre sesión real, políticas desplegadas y lectura de `project_members`.
 - **Riesgo de persistencia:** Persistencia y recarga de bloques desde la interfaz aún no están completamente validadas.
 - **Riesgo metodológico:** La generación docente inicial utiliza bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no debe confundirse con métodos profesionales más complejos.
+- **Estado metodológico confirmado:** La metodología geoestadística está en revisión. No hay un método oficial definido; las referencias de métodos previos en el historial son antecedentes, no compromisos de implementación.
+- **Limitación de validación vigente:** El checkout principal aún usa Next.js 16.4.3 y su build termina con una alerta fatal de seguridad hasta integrar la actualización aislada. El lint global reporta 23 errores y 2 advertencias en archivos no modificados: `app/admin/progress/page.tsx`, `app/admin/projects/page.tsx` y `components/admin/GroupManagement.tsx`.
+- **Actualización de seguridad aislada:** Se verificó Next.js 16.5.1 en el worktree de la rama `copilot/next-security-upgrade-20261208`, commit `9f16d4f`. TypeScript y build completaron; el cambio aún no se integró al checkout principal. `npm audit --omit=dev` reportó 0 vulnerabilidades de producción; el audit total incluye 8 vulnerabilidades de desarrollo.
 - **Limitación de RLS:** Las rutas históricas y componentes todavía representan la arquitectura anterior basada en grupos; la interfaz no debe considerarse migrada hasta completar su actualización.
 - **Limitación de datos:** En la sesión 009 se dejó la base limpia con únicamente el usuario administrador; la operación deberá iniciar con recreación controlada de Leaders y Users.
 - **Limitación de esquema:** La nueva migración N:N está en el repositorio, pero no se verificó su aplicación en Supabase; las operaciones de asignación múltiple dependen de que la clave primaria compuesta esté activa.
@@ -121,8 +130,9 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 2. Reutilizar los componentes `GroupCreationForm` y `GroupManagement` sin crear nuevas pantallas ni rutas.
 3. Cambiar el significado funcional y las etiquetas de la interfaz desde `student_group` hacia `leader`.
 4. Actualizar validaciones, tipos TypeScript y mensajes operativos de los componentes y APIs existentes.
-5. Mantener sin cambios los módulos geoestadísticos, la estructura de proyectos y las políticas RLS existentes.
+5. Mantener la estructura de proyectos y las políticas RLS existentes; no activar desarrollos metodológicos hasta completar la revisión oficial.
 6. Aplicar la migración N:N en Supabase y probar asignación, detalle y eliminación de proyectos en Leader → Usuarios.
+7. Completar la revisión de normativa y estándares de estimación y documentar la definición oficial del flujo geoestadístico, sin anticipar una metodología sustituta.
 
 ## Historial de sesiones
 
@@ -243,3 +253,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Implementaciones realizadas:** La página calcula el conteo solo si la colección es un array y proporciona `[]` como fallback. El componente valida `assignedProjectCount`, protege el mapeo de membresías y renderiza nombres solo si son strings; valida también el nombre de las opciones de proyecto.
 - **Validaciones efectuadas:** ESLint dirigido y `tsc --noEmit` completaron correctamente. La revisión de los dos archivos no encontró `{project}` ni `{membership.projects}` como hijos directos. El error reportado no se reprodujo localmente y no se proporcionó payload/stack trace.
 - **Pendientes identificados:** Si el error persiste tras desplegar los guards, capturar el stack trace y los valores reales serializados de `assignedProjectCount`, `assignedProjects` y `project.name` para identificar la causa exacta.
+
+### Sesión 012 — Suspensión del módulo Polígonos de Influencia
+
+- **Fecha:** 08-12-2026.
+- **Objetivo trabajado:** Retirar Polígonos de Influencia de la planificación activa y deshabilitar todos sus accesos visibles o funcionales, preservando trazabilidad y código geométrico potencialmente reutilizable.
+- **Decisiones tomadas:** Estado **SUSPENDIDO**. Motivo: metodología en revisión. Se eliminará de la planificación activa hasta completar la revisión de normativa, estándares de estimación y definición oficial del flujo geoestadístico. No se selecciona una metodología de reemplazo; menciones de sesiones anteriores permanecen como antecedentes históricos.
+- **Implementaciones realizadas:** Eliminada la etapa y enlace del flujo de proyecto y los dos accesos administrativos; deshabilitada `/modules/polygons` con respuesta 404; preservada la implementación de la interfaz bajo `components/polygons/InfluencePolygonWorkspace.tsx` y mantenidas las utilidades geométricas y tipos con comentarios que aclaran su estado.
+- **Validaciones efectuadas:** ESLint focalizado en los archivos de código modificados y `tsc --noEmit` completaron correctamente. En el checkout principal, el build compiló y generó las páginas, pero terminó con `SecurityFatalError` por Next.js 16.4.3. Tras autorización del usuario, se creó un worktree separado y se actualizó Next.js y `eslint-config-next` a 16.5.1; `npm ci`, `npx tsc --noEmit` y `npm run build` completaron correctamente allí. `npm audit --omit=dev` reportó 0 vulnerabilidades de producción. El lint global continúa reportando 23 errores y 2 advertencias en tres archivos administrativos no modificados. La búsqueda final no encontró enlaces activos a `/modules/polygons`; el único uso del workspace quedó sin importar por rutas activas.
+- **Pendientes identificados:** Integrar o usar el commit `9f16d4f` de `copilot/next-security-upgrade-20261208` para retirar el bloqueo del build del checkout principal; completar la revisión normativa y de estándares antes de definir oficialmente la metodología; verificar la respuesta 404 en el despliegue.
