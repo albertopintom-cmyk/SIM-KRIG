@@ -23,7 +23,23 @@ export default function Page() {
 
 async function HomeRedirect() {
   await connection();
-  const profile = await getCurrentProfile();
+  let profile: Awaited<ReturnType<typeof getCurrentProfile>>;
+  try {
+    profile = await getCurrentProfile();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return (
+      <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
+        <div className="mx-auto max-w-4xl">
+          <h1 className="text-2xl font-bold">No se pudo cargar tu perfil</h1>
+          <p className="mt-4 text-slate-300">Ruta: /</p>
+          <p className="mt-2 text-red-300" role="alert">
+            Failed loading user_profiles: {message}
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   if (!profile || !profile.is_active) {
     redirect("/login");

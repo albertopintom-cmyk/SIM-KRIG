@@ -6,24 +6,21 @@ import UserHeader from "@/components/auth/UserHeader";
 
 export default async function ProjectLayout({
   children,
-  params,
 }: Readonly<{
   children: React.ReactNode;
-  params: Promise<{ id: string }>;
 }>) {
   const profile = await getCurrentProfile();
   if (!profile) {
     redirect("/login");
   }
 
-  const { id } = await params;
   const projectHeader =
     profile.role === "admin" ? (
       <AdminHeader />
     ) : profile.role === "leader" ? (
       <LeaderHeader />
     ) : profile.role === "user" ? (
-      <UserHeader projectId={id} />
+      <UserHeader />
     ) : null;
 
   return (

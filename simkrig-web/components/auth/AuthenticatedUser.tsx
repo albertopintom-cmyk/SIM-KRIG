@@ -3,7 +3,23 @@ import { getCurrentProfile } from "@/lib/auth/getCurrentProfile";
 import SignOutButton from "@/components/auth/SignOutButton";
 
 export default async function AuthenticatedUser() {
-  const profile = await getCurrentProfile();
+  let profile: Awaited<ReturnType<typeof getCurrentProfile>>;
+  try {
+    profile = await getCurrentProfile();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return (
+      <header className="border-b border-red-500/40 bg-red-950/40 px-6 py-3 text-red-100">
+        <div className="mx-auto max-w-6xl">
+          <p className="font-semibold">No se pudo cargar el perfil de usuario.</p>
+          <p className="mt-1 text-sm" role="alert">
+            Failed loading user_profiles: {message}
+          </p>
+        </div>
+      </header>
+    );
+  }
+
   if (!profile || profile.role === "admin" || profile.role === "leader") {
     return null;
   }

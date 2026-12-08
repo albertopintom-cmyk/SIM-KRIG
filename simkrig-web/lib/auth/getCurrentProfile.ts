@@ -22,17 +22,19 @@ export const getCurrentProfile = cache(async () => {
   }
   console.log("PROFILE_USER_OK");
 
-  const { data: profile, error: profileError } = await supabase
+  const { data: profiles, error: profileError } = await supabase
     .from("user_profiles")
     .select("username, role, is_active, display_name")
     .eq("id", user.id)
-    .maybeSingle();
+    .order("created_at", { ascending: true })
+    .limit(1);
 
   if (profileError) {
     console.error(profileError);
     throw profileError;
   }
   console.log("PROFILE_DB_OK");
+  const profile = profiles?.[0] ?? null;
 
   return {
     userId: user.id,
