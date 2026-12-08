@@ -307,7 +307,9 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                     </div>
                   </td>
                   <td className="px-4 py-4 text-slate-400">
-                    {new Date(user.createdAt).toLocaleString("es-CL")}
+                    {new Date(user.createdAt).toLocaleString("es-CL", {
+                      timeZone: "America/Santiago",
+                    })}
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex flex-wrap gap-2">
