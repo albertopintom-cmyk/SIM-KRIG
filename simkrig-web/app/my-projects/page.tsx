@@ -4,10 +4,45 @@ import { connection } from "next/server";
 import { getCurrentProfile } from "@/lib/auth/getCurrentProfile";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
+function QueryError({
+  queryName,
+  message,
+}: {
+  queryName: string;
+  message: string;
+}) {
+  return (
+    <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100 sm:py-16">
+      <div className="mx-auto max-w-5xl">
+        <h1 className="text-2xl font-bold">No se pudo cargar Mis Proyectos</h1>
+        <p className="mt-4 text-slate-300">Ruta: /my-projects</p>
+        <p className="mt-2 text-red-300" role="alert">
+          Failed loading {queryName}: {message}
+        </p>
+      </div>
+    </main>
+  );
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export default async function MyProjectsPage() {
   await connection();
 
-  const profile = await getCurrentProfile();
+  let profile: Awaited<ReturnType<typeof getCurrentProfile>>;
+  try {
+    profile = await getCurrentProfile();
+  } catch (error) {
+    return (
+      <QueryError
+        queryName="getCurrentProfile"
+        message={getErrorMessage(error)}
+      />
+    );
+  }
+
   if (!profile) {
     redirect("/login");
   }
@@ -22,7 +57,12 @@ export default async function MyProjectsPage() {
     .eq("user_id", profile.userId);
 
   if (membershipsError) {
-    throw new Error(`No se pudieron cargar las asignaciones: ${membershipsError.message}`);
+    return (
+      <QueryError
+        queryName="project_members (memberships)"
+        message={membershipsError.message}
+      />
+    );
   }
 
   const projectIds = [...new Set((memberships ?? []).map((membership) => membership.project_id))];
@@ -35,7 +75,12 @@ export default async function MyProjectsPage() {
     : { data: [], error: null };
 
   if (projectsError) {
-    throw new Error(`No se pudieron cargar los proyectos: ${projectsError.message}`);
+    return (
+      <QueryError
+        queryName="projects"
+        message={projectsError.message}
+      />
+    );
   }
 
   return (
