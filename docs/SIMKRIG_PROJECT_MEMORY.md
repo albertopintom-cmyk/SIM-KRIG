@@ -33,7 +33,8 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Confirmado:** El Dashboard Leader contendrá las tarjetas Usuarios, Proyectos y Avance. Usuarios permitirá crear role=`user`, editar usuarios donde `created_by = auth.uid()`, activar/desactivar usuarios propios y restablecer contraseñas propias. Proyectos permitirá crear, editar y consultar estado de proyectos donde `owner_id = auth.uid()`. Avance permitirá consultar avance y estadísticas de proyectos propios.
 - **Confirmado:** El Dashboard Leader no administra Admins ni otros Leaders, no visualiza usuarios ajenos ni proyectos ajenos y no tiene acceso global. El modelo vigente será: admin con acceso global, leader con usuarios propios y proyectos propios, y user con proyectos asignados mediante `project_members`.
 - **Arquitectura aprobada pendiente de implementación:** El acceso de `user` será Login User → `/my-projects` → listado de proyectos asignados → Abrir Proyecto → `/project/[id]`. No tendrá redirección automática a un único proyecto.
-- **Confirmado:** Un usuario puede pertenecer a múltiples proyectos y un proyecto puede contener múltiples usuarios. `project_members` utiliza `PRIMARY KEY (user_id, project_id)`, eliminando definitivamente el supuesto de `1 usuario → 1 proyecto`.
+- **Confirmado como modelo objetivo:** Un usuario puede pertenecer a múltiples proyectos y un proyecto puede contener múltiples usuarios. `project_members` debe utilizar `PRIMARY KEY (user_id, project_id)`, eliminando el supuesto de `1 usuario → 1 proyecto`.
+- **Estado del repositorio verificado en sesión 010:** Las migraciones anteriores aún imponían `user_id` y `project_id` únicos por separado. Se añadió una migración para cambiar a la clave primaria compuesta; su aplicación en la instancia activa de Supabase todavía no está verificada.
 - **Impacto arquitectónico confirmado:** `app/page.tsx` deberá dejar de usar `maybeSingle()` para resolver la asignación de proyectos. Debe implementarse `/my-projects`. Leader → Usuarios y Admin → Usuarios deberán evolucionar a asignaciones múltiples.
 
 ## Implementaciones validadas
@@ -100,7 +101,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 8. Implementar formalmente el módulo Administración de Usuarios dentro de la infraestructura existente.
 9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
 10. Implementar el Dashboard Leader en `/leader`, con usuarios propios, proyectos propios y avance propio conforme a la arquitectura aprobada.
-11. Implementar la arquitectura N:N de usuarios y proyectos, reemplazando la selección única del login por `/my-projects` y adaptando asignaciones múltiples en Leader → Usuarios y Admin → Usuarios.
+11. **Parcialmente implementado:** Leader → Usuarios admite asignaciones múltiples en código. Aplicar y verificar la migración N:N en Supabase; completar la adaptación de Admin → Usuarios y `/my-projects` y validar el flujo integral.
 
 ## Riesgos y limitaciones conocidas
 
@@ -112,6 +113,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Riesgo metodológico:** La generación docente inicial utiliza bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no debe confundirse con métodos profesionales más complejos.
 - **Limitación de RLS:** Las rutas históricas y componentes todavía representan la arquitectura anterior basada en grupos; la interfaz no debe considerarse migrada hasta completar su actualización.
 - **Limitación de datos:** En la sesión 009 se dejó la base limpia con únicamente el usuario administrador; la operación deberá iniciar con recreación controlada de Leaders y Users.
+- **Limitación de esquema:** La nueva migración N:N está en el repositorio, pero no se verificó su aplicación en Supabase; las operaciones de asignación múltiple dependen de que la clave primaria compuesta esté activa.
 
 ## Próximas acciones
 
@@ -120,6 +122,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 3. Cambiar el significado funcional y las etiquetas de la interfaz desde `student_group` hacia `leader`.
 4. Actualizar validaciones, tipos TypeScript y mensajes operativos de los componentes y APIs existentes.
 5. Mantener sin cambios los módulos geoestadísticos, la estructura de proyectos y las políticas RLS existentes.
+6. Aplicar la migración N:N en Supabase y probar asignación, detalle y eliminación de proyectos en Leader → Usuarios.
 
 ## Historial de sesiones
 
@@ -222,3 +225,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Pendientes identificados:** Migrar la interfaz desde `student_group` a `leader`, actualizar componentes/APIs/migraciones históricas e implementar formalmente Administración de Usuarios.
 - **Siguiente acción registrada:** Refactorizar la administración existente mediante `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`, sin crear nuevas pantallas ni rutas.
 - **Fuente:** `docs/SIMKRIG_LOG.docx`, bitácora 009.
+
+### Sesión 010 — Asignaciones múltiples en Leader → Usuarios
+
+- **Fecha:** 08-12-2026.
+- **Objetivo trabajado:** Adaptar la vista y las operaciones de asignación de proyectos de Leader → Usuarios al modelo N Usuarios ↔ N Proyectos.
+- **Decisiones tomadas:** La columna debe representar una lista de membresías, no un proyecto actual único; el selector se usa solo para agregar y no se precarga con una asignación existente; quitar afecta únicamente al proyecto elegido.
+- **Implementaciones realizadas:** `app/leader/users/page.tsx` consulta `project_members` con la relación `projects(name)` y agrupa todas las membresías por usuario; calcula `assignedProjectCount`. `LeaderUserManager.tsx` muestra el total singular/plural y una lista desplegable de nombres, permite agregar múltiples proyectos y quitarlos individualmente. La API agrega idempotentemente por `(user_id, project_id)` y elimina por ambos campos. Se añadió una migración que sustituye las restricciones únicas de cada columna por una clave primaria compuesta.
+- **Validaciones efectuadas:** ESLint dirigido a los tres archivos modificados y `tsc --noEmit` completaron correctamente. La búsqueda en la vista, componente y API Leader no encontró `currentProject`, `project_members[0]`, `Actual:` ni llamadas a `single()`/`maybeSingle()` sobre `project_members`. No se aplicó ni se probó la migración contra Supabase.
+- **Pendientes identificados:** Aplicar y validar la migración en Supabase; probar con datos reales al menos dos proyectos por usuario; completar el soporte N:N restante en Admin → Usuarios y `/my-projects`.

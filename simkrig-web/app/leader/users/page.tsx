@@ -4,6 +4,19 @@ import { getCurrentProfile } from "@/lib/auth/getCurrentProfile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import LeaderUserManager, { type LeaderUser } from "@/components/leader/LeaderUserManager";
 
+function getProjectName(relation: unknown) {
+  const project = Array.isArray(relation) ? relation[0] : relation;
+  if (
+    typeof project === "object" &&
+    project !== null &&
+    "name" in project &&
+    typeof project.name === "string"
+  ) {
+    return project.name;
+  }
+  return "Proyecto sin nombre";
+}
+
 export default async function LeaderUsersPage() {
   await connection();
 
@@ -43,7 +56,7 @@ export default async function LeaderUsersPage() {
     userIds.length
       ? admin
           .from("project_members")
-          .select("user_id, project_id")
+          .select("user_id, project_id, projects(name)")
           .in("user_id", userIds)
       : Promise.resolve({ data: [], error: null }),
     admin
@@ -66,23 +79,26 @@ export default async function LeaderUsersPage() {
     );
   }
 
-  const projectNameById = new Map(
-    (projectsResult.data ?? []).map((project) => [project.id, project.name]),
-  );
-  const projectIdByUserId = new Map(
-    (membershipsResult.data ?? []).map((membership) => [membership.user_id, membership.project_id]),
-  );
+  const assignedProjectsByUserId = new Map<string, { id: string; name: string }[]>();
+  for (const membership of membershipsResult.data ?? []) {
+    const assignedProjects = assignedProjectsByUserId.get(membership.user_id) ?? [];
+    assignedProjects.push({
+      id: membership.project_id,
+      name: getProjectName(membership.projects),
+    });
+    assignedProjectsByUserId.set(membership.user_id, assignedProjects);
+  }
 
   const users: LeaderUser[] = ownUsers.map((user) => {
-    const projectId = projectIdByUserId.get(user.id) ?? null;
+    const assignedProjects = assignedProjectsByUserId.get(user.id) ?? [];
     return {
       id: user.id,
       username: user.username,
       displayName: user.display_name ?? user.username,
       isActive: user.is_active,
       createdAt: user.created_at,
-      projectId,
-      projectName: projectId ? projectNameById.get(projectId) ?? null : null,
+      assignedProjectCount: assignedProjects.length,
+      assignedProjects,
     };
   });
 

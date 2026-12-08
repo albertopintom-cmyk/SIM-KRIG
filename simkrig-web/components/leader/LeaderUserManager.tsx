@@ -9,8 +9,8 @@ export type LeaderUser = {
   displayName: string;
   isActive: boolean;
   createdAt: string;
-  projectId: string | null;
-  projectName: string | null;
+  assignedProjectCount: number;
+  assignedProjects: { id: string; name: string }[];
 };
 
 export type LeaderProjectOption = {
@@ -90,6 +90,7 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
             : "No se pudo asignar el proyecto.",
         );
       }
+      setProjectDrafts((previous) => ({ ...previous, [userId]: "" }));
       setMessage("Proyecto asignado correctamente.");
       router.refresh();
     } catch (caught) {
@@ -99,7 +100,7 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
     }
   }
 
-  async function removeAssignment(userId: string) {
+  async function removeAssignment(userId: string, projectId: string) {
     setPendingId(userId);
     setMessage(null);
     setError(null);
@@ -108,7 +109,7 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
       const response = await fetch(`/api/leader/users/${userId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "remove-project" }),
+        body: JSON.stringify({ action: "remove-project", projectId }),
       });
       const result: unknown = await response.json();
       if (!response.ok) {
@@ -118,7 +119,7 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
             : "No se pudo quitar la asignación.",
         );
       }
-      setMessage("Asignación eliminada.");
+      setMessage("Proyecto quitado del usuario.");
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "No se pudo quitar la asignación.");
@@ -217,7 +218,7 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                 <th className="px-4 py-3">Nombre</th>
                 <th className="px-4 py-3">Username</th>
                 <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Proyecto asignado</th>
+                <th className="px-4 py-3">Proyectos asignados</th>
                 <th className="px-4 py-3">Fecha creación</th>
                 <th className="px-4 py-3">Acciones</th>
               </tr>
@@ -233,18 +234,46 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                     </span>
                   </td>
                   <td className="min-w-64 px-4 py-4">
-                    <p className="mb-2 text-xs text-slate-400">
-                      Actual: {user.projectName ?? "Sin asignar"}
-                    </p>
+                    {user.assignedProjectCount > 0 ? (
+                      <details className="mb-3 text-xs">
+                        <summary className="cursor-pointer text-slate-300">
+                          {user.assignedProjectCount} proyecto{user.assignedProjectCount === 1 ? "" : "s"} asignado{user.assignedProjectCount === 1 ? "" : "s"}
+                        </summary>
+                        <ul className="mt-2 space-y-2 pl-4 text-slate-400">
+                          {user.assignedProjects.map((project) => (
+                            <li key={project.id} className="flex items-center justify-between gap-2">
+                              <span>{project.name}</span>
+                              <button
+                                className="rounded border border-red-500/70 px-2 py-1 text-red-200 disabled:opacity-50"
+                                disabled={pendingId !== null}
+                                onClick={() => void removeAssignment(user.id, project.id)}
+                                type="button"
+                              >
+                                Quitar
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <p className="mb-3 text-xs text-slate-400">Sin proyectos asignados</p>
+                    )}
                     <select
                       className="w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-100"
                       disabled={pendingId !== null}
                       onChange={(event) => setProjectDrafts((previous) => ({ ...previous, [user.id]: event.target.value }))}
-                      value={projectDrafts[user.id] ?? user.projectId ?? ""}
+                      value={projectDrafts[user.id] ?? ""}
+                      aria-label={`Seleccionar proyecto para agregar a ${user.username}`}
                     >
-                      <option value="">Seleccionar proyecto</option>
+                      <option value="">Seleccionar proyecto para agregar</option>
                       {projects.map((project) => (
-                        <option key={project.id} value={project.id}>{project.name}</option>
+                        <option
+                          key={project.id}
+                          value={project.id}
+                          disabled={user.assignedProjects.some((assigned) => assigned.id === project.id)}
+                        >
+                          {project.name}
+                        </option>
                       ))}
                     </select>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -254,18 +283,8 @@ export default function LeaderUserManager({ users, projects }: { users: LeaderUs
                         onClick={() => void assignProject(user.id)}
                         type="button"
                       >
-                        Asignar proyecto
+                        Agregar proyecto
                       </button>
-                      {user.projectId && (
-                        <button
-                          className="rounded-md border border-red-500 px-2 py-1 text-xs text-red-200 disabled:opacity-50"
-                          disabled={pendingId !== null}
-                          onClick={() => void removeAssignment(user.id)}
-                          type="button"
-                        >
-                          Quitar
-                        </button>
-                      )}
                     </div>
                   </td>
                   <td className="px-4 py-4 text-slate-400">

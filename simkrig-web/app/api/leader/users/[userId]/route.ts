@@ -91,27 +91,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "No puedes asignar un proyecto ajeno." }, { status: 404 });
     }
 
-    const { data: currentMembership, error: currentMembershipError } = await admin
+    const { error: assignmentError } = await admin
       .from("project_members")
-      .select("user_id, project_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (currentMembershipError) {
-      return NextResponse.json({ error: `No se pudo consultar la asignación actual: ${currentMembershipError.message}` }, { status: 500 });
-    }
-
-    let assignmentError;
-    if (currentMembership) {
-      ({ error: assignmentError } = await admin
-        .from("project_members")
-        .update({ project_id: projectId })
-        .eq("user_id", userId));
-    } else {
-      ({ error: assignmentError } = await admin
-        .from("project_members")
-        .insert({ user_id: userId, project_id: projectId }));
-    }
+      .upsert(
+        { user_id: userId, project_id: projectId },
+        { onConflict: "user_id,project_id", ignoreDuplicates: true },
+      );
 
     if (assignmentError) {
       return NextResponse.json({ error: `No se pudo asignar el proyecto: ${assignmentError.message}` }, { status: 500 });
@@ -121,10 +106,31 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   if (action === "remove-project") {
+    const projectId = typeof body === "object" && body !== null && "projectId" in body
+      ? String(body.projectId ?? "")
+      : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(projectId)) {
+      return NextResponse.json({ error: "El proyecto seleccionado no es válido." }, { status: 400 });
+    }
+
+    const { data: ownedProject, error: ownedProjectError } = await admin
+      .from("projects")
+      .select("id")
+      .eq("id", projectId)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (ownedProjectError) {
+      return NextResponse.json({ error: `No se pudo validar el proyecto: ${ownedProjectError.message}` }, { status: 500 });
+    }
+    if (!ownedProject) {
+      return NextResponse.json({ error: "No puedes modificar la asignación de un proyecto ajeno." }, { status: 404 });
+    }
+
     const { error: removalError } = await admin
       .from("project_members")
       .delete()
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .eq("project_id", projectId);
     if (removalError) {
       return NextResponse.json({ error: `No se pudo quitar la asignación: ${removalError.message}` }, { status: 500 });
     }
