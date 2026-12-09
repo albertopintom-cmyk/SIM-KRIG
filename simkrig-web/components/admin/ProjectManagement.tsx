@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { getApiErrorMessage } from "@/lib/api/errors";
+import AssetTypeSelect from "@/components/projects/AssetTypeSelect";
 
 export type AdminProject = {
   id: string;
@@ -52,22 +54,27 @@ export default function ProjectManagement({
     setError(null);
     setMessage(null);
     try {
+      const payload: Record<string, string> = { name, description };
+      if (!editingId) {
+        const assetTypeId = new FormData(event.currentTarget).get("assetTypeId");
+        if (typeof assetTypeId !== "string" || !assetTypeId) {
+          throw new Error("Selecciona un tipo de activo.");
+        }
+        payload.assetTypeId = assetTypeId;
+      }
       const response = await fetch(
-        editingId ? `/api/admin/projects/${editingId}` : "/api/admin/projects",
+        editingId ? `/api/admin/projects/${editingId}` : "/api/projects",
         {
           method: editingId ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, description }),
+          body: JSON.stringify(payload),
         },
       );
       const result: unknown = await response.json();
       if (!response.ok) {
-        const detail =
-          typeof result === "object" && result !== null && "error" in result &&
-          typeof result.error === "string"
-            ? result.error
-            : "No se pudo guardar el proyecto.";
-        throw new Error(detail);
+        throw new Error(
+          getApiErrorMessage(result, "No se pudo guardar el proyecto."),
+        );
       }
       setMessage(editingId ? "Proyecto actualizado." : "Proyecto creado.");
       resetForm();
@@ -87,12 +94,9 @@ export default function ProjectManagement({
       const response = await fetch(`/api/admin/projects/${project.id}`, { method: "DELETE" });
       const result: unknown = await response.json();
       if (!response.ok) {
-        const detail =
-          typeof result === "object" && result !== null && "error" in result &&
-          typeof result.error === "string"
-            ? result.error
-            : "No se pudo eliminar el proyecto.";
-        throw new Error(detail);
+        throw new Error(
+          getApiErrorMessage(result, "No se pudo eliminar el proyecto."),
+        );
       }
       window.location.reload();
     } catch (reason) {
@@ -108,12 +112,13 @@ export default function ProjectManagement({
         <form className="mt-5 space-y-4" onSubmit={(event) => void submit(event)}>
           <label className="flex flex-col gap-2 text-sm text-slate-300">
             Nombre del proyecto
-            <input className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3" maxLength={100} onChange={(event) => setName(event.target.value)} required value={name} />
+            <input className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3" maxLength={editingId ? 100 : 120} minLength={editingId ? undefined : 3} onChange={(event) => setName(event.target.value)} required value={name} />
           </label>
           <label className="flex flex-col gap-2 text-sm text-slate-300">
             Descripción
-            <textarea className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3" maxLength={1000} onChange={(event) => setDescription(event.target.value)} rows={3} value={description} />
+            <textarea className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3" maxLength={editingId ? 1000 : 2000} minLength={editingId ? undefined : 10} onChange={(event) => setDescription(event.target.value)} required={!editingId} rows={3} value={description} />
           </label>
+          {!editingId && <AssetTypeSelect />}
           {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
           {message && <p className="text-sm text-emerald-300" role="status">{message}</p>}
           <div className="flex gap-3">

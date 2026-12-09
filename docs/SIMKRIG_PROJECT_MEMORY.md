@@ -15,6 +15,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Pendiente:** La metodología geoestadística oficial está por definirse después de esa revisión. No se ha seleccionado ni incorporado una metodología sustituta.
 - **Reemplazada:** La prioridad inicial de iniciar por la generación de polígonos de influencia fue reemplazada por una arquitectura centrada en proyectos y por el módulo funcional Datos.
 - **Confirmado:** El flujo de navegación vigente dentro de cada proyecto es Proyecto → Datos. El flujo metodológico objetivo definido en Bitácora 012 está pendiente de desarrollo.
+- **Confirmado en sesión 014, pendiente de despliegue:** Se implementaron los endpoints `GET /api/catalog/asset-types` y `POST /api/projects` usando la sesión autenticada. El endpoint de creación autoriza Admin y Leader, rechaza User y requiere un tipo de activo activo.
 - **Confirmado:** Se implementó Supabase Auth con login, logout, perfiles de usuario, navegación por roles y separación de espacios administrativos y de proyectos.
 - **Confirmado:** El modelo oficial vigente de roles es `admin`, `leader` y `user`, organizado jerárquicamente como Admin → Leader → User.
 - **Confirmado:** El control de acceso utiliza RLS y la función `can_access_project()` para integrar proyectos, archivos, sondajes, bloques y variables.
@@ -36,6 +37,8 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Confirmado:** Las variables de un bloque pueden incluir Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
 - **Confirmado:** El modelo oficial de usuarios es `admin`, `leader` y `user`.
 - **Confirmado:** `created_by` trazará la propiedad de usuarios y `owner_id` la propiedad de proyectos.
+- **Confirmado en sesión 014:** La creación API de proyectos asigna `owner_id` al usuario autenticado, `status = active`, un `asset_type_id` activo y valores nulos de archivado; no crea una fila de `project_members`. Las consultas y escrituras utilizan el cliente Supabase con sesión, no el service role.
+- **Confirmado en código; pendiente de aplicación en Supabase:** La política histórica de inserción solo cubría proyectos propios de Admin con `project_type = teacher`; no existía política de inserción para Leader. La migración 20261208235900 agrega la política mínima para Leaders activos y lectura autenticada solo de tipos de activo activos.
 - **Confirmado:** La administración futura reutilizará `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`, migrando conceptualmente su contenido desde grupos hacia Leaders.
 - **Arquitectura aprobada pendiente de implementación:** El rol `leader` tendrá un Dashboard Leader en `/leader`, limitado a usuarios creados por el Leader y proyectos propios.
 - **Confirmado:** El Dashboard Leader contendrá las tarjetas Usuarios, Proyectos y Avance. Usuarios permitirá crear role=`user`, editar usuarios donde `created_by = auth.uid()`, activar/desactivar usuarios propios y restablecer contraseñas propias. Proyectos permitirá crear, editar y consultar estado de proyectos donde `owner_id = auth.uid()`. Avance permitirá consultar avance y estadísticas de proyectos propios.
@@ -126,11 +129,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Riesgo de persistencia:** Persistencia y recarga de bloques desde la interfaz aún no están completamente validadas.
 - **Antecedente metodológico fuera de operación activa:** La generación docente inicial utilizó bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no representa metodología vigente.
 - **Estado metodológico confirmado:** La metodología geoestadística está en revisión. No hay un método oficial definido; las referencias de métodos previos en el historial son antecedentes, no compromisos de implementación.
-- **Limitación de validación vigente:** El checkout principal aún usa Next.js 16.4.3 y su build termina con una alerta fatal de seguridad hasta integrar la actualización aislada. El lint global reporta 23 errores y 2 advertencias en archivos no modificados: `app/admin/progress/page.tsx`, `app/admin/projects/page.tsx` y `components/admin/GroupManagement.tsx`.
+- **Riesgo de despliegue:** El checkout principal aún usa Next.js 16.4.3 y muestra una alerta por vulnerabilidad conocida durante el build. En sesión 014 el build completó tras mostrar la advertencia; la actualización aislada a 16.5.1 sigue sin integrarse. El lint global reporta 2 advertencias preexistentes en `components/admin/GroupManagement.tsx`.
 - **Actualización de seguridad aislada:** Se verificó Next.js 16.5.1 en el worktree de la rama `copilot/next-security-upgrade-20261208`, commit `9f16d4f`. TypeScript y build completaron; el cambio aún no se integró al checkout principal. `npm audit --omit=dev` reportó 0 vulnerabilidades de producción; el audit total incluye 8 vulnerabilidades de desarrollo.
 - **Limitación de RLS:** Las rutas históricas y componentes todavía representan la arquitectura anterior basada en grupos; la interfaz no debe considerarse migrada hasta completar su actualización.
 - **Limitación de datos:** En la sesión 009 se dejó la base limpia con únicamente el usuario administrador; la operación deberá iniciar con recreación controlada de Leaders y Users.
 - **Limitación de esquema:** La nueva migración N:N está en el repositorio, pero no se verificó su aplicación en Supabase; las operaciones de asignación múltiple dependen de que la clave primaria compuesta esté activa.
+- **Pendiente de validación de despliegue:** La migración de acceso a `catalog.asset_types` aún no se aplicó ni se verificó en Supabase. No se encontró `supabase/config.toml` en el checkout; confirmar que `catalog` esté expuesto en la API de Supabase/PostgREST.
 
 ## Próximas acciones
 
@@ -141,6 +145,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 5. Mantener la estructura de proyectos y las políticas RLS existentes; no activar desarrollos metodológicos hasta completar la revisión oficial.
 6. Aplicar la migración N:N en Supabase y probar asignación, detalle y eliminación de proyectos en Leader → Usuarios.
 7. Completar la revisión de normativa y estándares de estimación y documentar la definición oficial del flujo geoestadístico, sin anticipar una metodología sustituta.
+8. Aplicar y verificar `20261208235900_project_api_access.sql`; confirmar exposición PostgREST de `catalog` y probar ambos endpoints con sesiones Admin, Leader y User.
 
 ## Historial de sesiones
 
@@ -279,3 +284,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Implementaciones realizadas:** La página de proyecto y el detalle administrativo exponen únicamente acceso a Datos; Avance administrativo ya no consulta ni muestra bloques o ley de corte. Las rutas heredadas conocidas y segmentos de módulo desconocidos bajo `/project/[id]` generan 404 con el mensaje de reestructuración. La API de `cutoff-runs` devuelve 404 y su implementación anterior se conserva en `lib/legacy/`. Se conservan snapshots `.tsx.disabled` de las páginas previas de proyecto y administración. Se creó `supabase/reset_project_data.sql` como script transaccional de revisión manual, sin ejecutarlo.
 - **Validaciones efectuadas:** `npx tsc --noEmit` pasó. ESLint focalizado pasó; `npm run lint` global terminó con 0 errores y 2 advertencias existentes en `components/admin/GroupManagement.tsx`. En Next.js 16.4.3 el build compiló y generó rutas pero se detuvo por la alerta fatal de seguridad; el mismo código de aplicación, copiado a un worktree con Next.js 16.5.1, compiló, pasó TypeScript y completó `npm run build`. No se pudo verificar login real de los tres roles ni solicitar rutas protegidas sin sesiones de prueba; autenticación no se modificó. El SQL no se ejecutó.
 - **Pendientes identificados:** Integrar la actualización de Next.js 16.5.1 del worktree de seguridad para que el build del checkout principal complete; realizar pruebas HTTP autenticadas y validar manualmente el SQL antes de cualquier reinicio de datos.
+
+### Sesión 014 — Catálogo de tipos de activo y creación de proyectos
+
+- **Fecha:** 09-12-2026.
+- **Objetivo trabajado:** Implementar el primer incremento validado del módulo Datos: lectura autenticada de tipos de activo, creación canónica de proyectos y pruebas de autorización para Admin, Leader y User; no implementar campañas.
+- **Decisiones tomadas:** Todos los perfiles activos `admin`, `leader` y `user` pueden leer tipos de activo. Solo Admin y Leader pueden crear proyectos; User recibe 403. La creación usa el cliente Supabase ligado a la sesión, establece en servidor la propiedad, estado y archivo, valida que el tipo de activo esté activo y no crea membresía del propietario. `/api/projects` es el endpoint canónico; `POST /api/admin/projects` queda retirado con 410. No se deshabilita RLS.
+- **Implementaciones realizadas:** Añadidos `GET /api/catalog/asset-types` y `POST /api/projects`, validación de nombres/descripciones/UUID y rechazo de propiedades desconocidas. Los formularios de Admin y Leader ahora consultan el catálogo y envían `assetTypeId` al endpoint canónico. Añadidas pruebas Node para permisos por rol y la migración `20261208235900_project_api_access.sql`, que concede lectura activa del catálogo y permite inserción de proyectos propios a Leaders activos. La política histórica ya cubría Admin; no se modificó la jerarquía de roles.
+- **Validaciones efectuadas:** 4 pruebas automatizadas pasaron; `npx tsc --noEmit` pasó. ESLint terminó sin errores y conservó 2 advertencias preexistentes en `components/admin/GroupManagement.tsx`. `npm run build` compiló, completó TypeScript y generó páginas; mostró una advertencia de seguridad por Next.js 16.4.3 y completó en el intento final. No se ejecutó ni se verificó la migración en Supabase; tampoco se validó sesión real contra la base desplegada.
+- **Pendientes identificados:** Aplicar y verificar la migración en Supabase; confirmar que el esquema `catalog` esté expuesto a PostgREST (no hay `supabase/config.toml` en el checkout); probar las rutas con sesiones reales de Admin, Leader y User; completar build después de integrar la actualización de seguridad de Next.js ya validada en un worktree separado.

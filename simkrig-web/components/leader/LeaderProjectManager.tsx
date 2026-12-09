@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { getApiErrorMessage } from "@/lib/api/errors";
+import AssetTypeSelect from "@/components/projects/AssetTypeSelect";
 
 export type LeaderProject = {
   id: string;
@@ -38,9 +40,7 @@ export default function LeaderProjectManager({ projects }: { projects: LeaderPro
 
   async function readError(response: Response, fallback: string) {
     const result: unknown = await response.json();
-    return typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
-      ? result.error
-      : fallback;
+    return getApiErrorMessage(result, fallback);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -52,12 +52,20 @@ export default function LeaderProjectManager({ projects }: { projects: LeaderPro
     setError(null);
 
     try {
+      const payload: Record<string, string> = { name, description };
+      if (!editingId) {
+        const assetTypeId = new FormData(event.currentTarget).get("assetTypeId");
+        if (typeof assetTypeId !== "string" || !assetTypeId) {
+          throw new Error("Selecciona un tipo de activo.");
+        }
+        payload.assetTypeId = assetTypeId;
+      }
       const response = await fetch(
-        editingId ? `/api/admin/projects/${editingId}` : "/api/admin/projects",
+        editingId ? `/api/admin/projects/${editingId}` : "/api/projects",
         {
           method: editingId ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, description }),
+          body: JSON.stringify(payload),
         },
       );
       if (!response.ok) {
@@ -111,7 +119,8 @@ export default function LeaderProjectManager({ projects }: { projects: LeaderPro
             Nombre del proyecto
             <input
               className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
-              maxLength={100}
+              maxLength={editingId ? 100 : 120}
+              minLength={editingId ? undefined : 3}
               onChange={(event) => setName(event.target.value)}
               required
               value={name}
@@ -121,12 +130,15 @@ export default function LeaderProjectManager({ projects }: { projects: LeaderPro
             Descripción
             <textarea
               className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
-              maxLength={1000}
+              maxLength={editingId ? 1000 : 2000}
+              minLength={editingId ? undefined : 10}
               onChange={(event) => setDescription(event.target.value)}
+              required={!editingId}
               rows={3}
               value={description}
             />
           </label>
+          {!editingId && <AssetTypeSelect />}
           {message && <p className="text-sm text-emerald-300" role="status">{message}</p>}
           {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
           <div className="flex flex-wrap gap-3">
