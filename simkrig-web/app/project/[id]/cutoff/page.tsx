@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { notFound } from "next/navigation";
 import CutoffGradeAnalysis from "@/components/project/CutoffGradeAnalysis";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -24,6 +25,8 @@ export default function ProjectCutoffPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  notFound();
+
   return (
     <Suspense
       fallback={

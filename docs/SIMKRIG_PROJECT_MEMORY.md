@@ -5,13 +5,16 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 ## Estado del proyecto
 
 - **Confirmado:** El proyecto fue iniciado y su definición conceptual inicial fue aprobada en la bitácora 001 del 31-10-2026.
-- **Confirmado:** SIM-KRIG es una plataforma web de simulación y evaluación de recursos minerales basada en proyectos.
+- **Reemplazada según Bitácora 012:** La definición vigente de SIM-KRIG es plataforma integral de evaluación de activos mineros basada en proyectos.
 - **Confirmado:** La arquitectura real implementada utiliza GitHub, Vercel, Next.js con TypeScript y App Router, Tailwind CSS, Supabase, PostgreSQL y despliegue de producción en `sim-krig.vercel.app`.
-- **Confirmado:** El módulo inicial vigente es Datos.
+- **Confirmado según Bitácora 012:** El único módulo habilitado en la operación activa es Datos.
+- **Confirmado como flujo metodológico objetivo, aún no implementado:** Datos → QA/QC → Dominios → Estimación → Clasificación → Evaluación Económica → Reporte Normativo.
+- **Pendiente:** QA/QC, Dominios, Estimación, Clasificación, Evaluación Económica y Reporte Normativo no están implementados; no se deben activar ni presentar como funcionalidades disponibles.
+- **Reemplazado:** Los módulos heredados de Tablas, Visualización, Bloques, Ley de Corte, Geoestadística, Recursos y Reportes están fuera de la operación activa por reestructuración metodológica.
 - **SUSPENDIDO:** Polígonos de Influencia queda fuera de la planificación activa. Motivo: metodología en revisión. Se mantendrá como antecedente histórico y código potencialmente reutilizable hasta completar la revisión de normativa, estándares de estimación y definición oficial del flujo geoestadístico.
 - **Pendiente:** La metodología geoestadística oficial está por definirse después de esa revisión. No se ha seleccionado ni incorporado una metodología sustituta.
 - **Reemplazada:** La prioridad inicial de iniciar por la generación de polígonos de influencia fue reemplazada por una arquitectura centrada en proyectos y por el módulo funcional Datos.
-- **Confirmado:** El flujo objetivo vigente es Proyecto → Datos → Tablas → Visualización → Geoestadística (metodología oficial pendiente) → Recursos → Reportes.
+- **Confirmado:** El flujo de navegación vigente dentro de cada proyecto es Proyecto → Datos. El flujo metodológico objetivo definido en Bitácora 012 está pendiente de desarrollo.
 - **Confirmado:** Se implementó Supabase Auth con login, logout, perfiles de usuario, navegación por roles y separación de espacios administrativos y de proyectos.
 - **Confirmado:** El modelo oficial vigente de roles es `admin`, `leader` y `user`, organizado jerárquicamente como Admin → Leader → User.
 - **Confirmado:** El control de acceso utiliza RLS y la función `can_access_project()` para integrar proyectos, archivos, sondajes, bloques y variables.
@@ -23,12 +26,13 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - El público considerado incluye estudiantes, docentes, geólogos, ingenieros de minas, consultores, empresas mineras y otras personas interesadas en metodologías de estimación de recursos.
 - **Confirmado:** Ningún cálculo o metodología existirá fuera de un proyecto.
 - **Reemplazada:** El diseño inicial basado en módulos metodológicos visibles desde la página principal fue reemplazado por navegación centrada en proyectos.
-- **Confirmado:** El módulo funcional inicial vigente es Datos, responsable de carga, validación, visualización inicial y gestión de archivos.
+- **Confirmado:** Datos es el único módulo operativo. Su alcance activo comprende carga, validación inicial, gestión y visualización de archivos/datos.
+- **Confirmado según Bitácora 012:** El flujo metodológico futuro es Datos → QA/QC → Dominios → Estimación → Clasificación → Evaluación Económica → Reporte Normativo. Sus etapas posteriores a Datos siguen pendientes y no se implementaron en esta sesión.
 - **SUSPENDIDO:** Polígonos de Influencia no forma parte del roadmap vigente. La decisión no selecciona ni condiciona desarrollos futuros a un método alternativo.
 - **Confirmado:** La entidad principal de datos para la interfaz de sondajes es `Drillhole`.
 - **Confirmado:** La importación Excel de sondajes se realiza en cliente con SheetJS.
-- **Confirmado:** El flujo docente previsto para cálculo será Datos → Tablas → Visualización → Geoestadística (método oficial pendiente de definición) → Recursos.
-- **Confirmado:** Los bloques de estimación constituyen una unidad de estimación almacenada mediante `estimation_blocks` y `block_variables`.
+- **Reemplazado:** El flujo docente previo Datos → Tablas → Visualización → Geoestadística → Recursos queda como antecedente y no como planificación activa.
+- **Confirmado históricamente; no activo:** Los bloques de estimación se almacenaron mediante `estimation_blocks` y `block_variables`.
 - **Confirmado:** Las variables de un bloque pueden incluir Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
 - **Confirmado:** El modelo oficial de usuarios es `admin`, `leader` y `user`.
 - **Confirmado:** `created_by` trazará la propiedad de usuarios y `owner_id` la propiedad de proyectos.
@@ -48,29 +52,29 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Validado:** Módulo Datos, carga masiva de Excel, vista previa, validación de columnas y resumen de sondajes.
 - **Validado históricamente; no activo:** Gestión manual de sondajes, visualización en canvas SVG, asociación con polígonos y Auto-Fit Extents.
 - **Validado:** Importación e integración de sondajes reales y visualización espacial.
-- **Validado:** Generación automática de bloques rectangulares a partir de una malla de cuatro sondajes vecinos.
-- **Validado:** Cálculo de Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
-- **Validado:** Generación sintética de 16 bloques desde una malla de 25 sondajes.
-- **Validado:** Infraestructura SQL de `estimation_blocks`, `block_variables` y la función RPC `save_estimation_blocks`.
-- **Validado parcialmente:** Persistencia y recarga de bloques desde la interfaz web; la validación extremo a extremo sigue pendiente.
+- **Validado históricamente; fuera de operación activa:** Generación automática de bloques rectangulares a partir de una malla de cuatro sondajes vecinos.
+- **Validado históricamente; fuera de operación activa:** Cálculo de Potencia, Densidad, Ley, Volumen, Tonelaje y Metal Fino.
+- **Validado históricamente; fuera de operación activa:** Generación sintética de 16 bloques desde una malla de 25 sondajes.
+- **Validado históricamente; fuera de operación activa:** Infraestructura SQL de `estimation_blocks`, `block_variables` y la función RPC `save_estimation_blocks`.
+- **Validado parcialmente en sesiones anteriores; fuera de operación activa:** Persistencia y recarga de bloques desde la interfaz web; la validación extremo a extremo sigue pendiente.
 - **Validado:** Supabase Auth SSR, cookies, login, logout, `user_profiles` y memoización de perfil mediante `getCurrentProfile()`.
 - **Validado parcialmente:** Navegación administrativa por roles y gestión de proyectos/grupos.
-- **Validado:** Vista administrativa `/admin/projects/[id]` con metadatos, miembros, archivos y bloques.
+- **Validado históricamente:** Vista administrativa `/admin/projects/[id]` con metadatos, miembros, archivos y bloques. La Etapa A retiró de esta vista el contenido de bloques y variables.
 - **Validado:** Arquitectura RLS para usuarios, proyectos y membresías, e integración de tablas metodológicas con `can_access_project()`.
 - **Pendiente:** Migración funcional completa de la interfaz heredada de grupos hacia Leaders.
 
 ## Módulos en desarrollo
 
-- **Datos — implementado y operativo con validación pendiente en persistencia de algunos flujos.**
+- **Datos — único módulo activo; implementado y operativo con validación pendiente en persistencia de algunos flujos.**
   - Importación Excel con SheetJS.
   - Registro y visualización de archivos.
   - Tabla resumen de sondajes.
   - Gestión de campos reales de sondajes.
-- **Visualización — implementada parcialmente.**
+- **Visualización — suspendida y fuera de operación activa; implementación histórica preservada.**
   - Canvas SVG de sondajes.
   - Vista espacial con ajuste automático de extensión.
   - Mapa temático de bloques con selección dinámica de variables.
-- **Bloques — implementada infraestructura y generación, pendiente validación integral de persistencia.**
+- **Bloques — suspendido y fuera de operación activa; implementación histórica preservada.**
   - Generación rectangular desde cuatro sondajes vecinos.
   - Cálculo de variables básicas y derivadas.
   - Persistencia en `estimation_blocks` y `block_variables`.
@@ -86,8 +90,10 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
   - Cada proyecto tendrá nombre, descripción, estado y acción Abrir Proyecto.
   - El encabezado mostrará Mis Proyectos y Cerrar sesión.
   - La navegación no asumirá una única asignación ni redirigirá automáticamente a `/project/[id]`.
-- **Recursos — no iniciado en estado funcional completo.**
-  - Pendientes: análisis económico por ley de corte y curvas tonelaje-ley.
+- **Metodología anterior (Tablas, Visualización, Bloques, Ley de Corte, Geoestadística, Recursos y Reportes) — retirada temporalmente de la operación activa.**
+  - Sus páginas, componentes, tipos, API y estructuras históricas se conservan; no deben mostrarse ni invocarse desde los flujos activos.
+- **QA/QC, Dominios, Estimación, Clasificación, Evaluación Económica y Reporte Normativo — pendientes, no implementados.**
+  - Se mantienen como etapas del flujo objetivo de Bitácora 012, sin crear funcionalidades ni reemplazos metodológicos en la Etapa A.
 - **Metodología geoestadística — SUSPENDIDO; definición pendiente.**
   - Motivo: metodología en revisión.
   - Decisión: fuera de la planificación activa hasta completar la revisión de normativa, estándares de estimación y definición oficial del flujo geoestadístico.
@@ -99,15 +105,17 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 1. Migrar la administración existente desde `student_group` hacia `leader`, reutilizando `/admin/groups`, `/api/admin/groups`, `GroupCreationForm` y `GroupManagement`.
 2. Actualizar los componentes y APIs administrativos heredados para reflejar el modelo oficial `admin`, `leader`, `user`.
 3. Corregir las migraciones históricas del repositorio que todavía utilizan `student_group`.
-4. Completar la validación extremo a extremo de persistencia y recarga de bloques desde la interfaz hacia Supabase.
-5. Resolver el error restante detectado en las pruebas finales de la etapa Bloques.
+4. **Reemplazado por Bitácora 012:** Completar la validación extremo a extremo de persistencia y recarga de bloques desde la interfaz hacia Supabase.
+5. **Reemplazado por Bitácora 012:** Resolver el error restante detectado en las pruebas finales de la etapa Bloques.
 6. Validar completamente el acceso de usuarios `user` a sus proyectos asignados.
 7. Configurar y validar `SUPABASE_SERVICE_ROLE_KEY` en Vercel para operaciones administrativas privilegiadas.
 8. Implementar formalmente el módulo Administración de Usuarios dentro de la infraestructura existente.
-9. Implementar análisis económico por ley de corte y curvas tonelaje-ley después de finalizar la migración administrativa y validar bloques.
+9. **Reemplazado por Bitácora 012:** Implementar análisis económico por ley de corte y curvas tonelaje-ley.
 10. Implementar el Dashboard Leader en `/leader`, con usuarios propios, proyectos propios y avance propio conforme a la arquitectura aprobada.
 11. **Parcialmente implementado:** Leader → Usuarios admite asignaciones múltiples en código. Aplicar y verificar la migración N:N en Supabase; completar la adaptación de Admin → Usuarios y `/my-projects` y validar el flujo integral.
 12. Revisar normativa y estándares de estimación para definir oficialmente la metodología geoestadística; no activar Polígonos de Influencia ni seleccionar reemplazos antes de esa definición.
+13. **Prioridad vigente:** Mantener operativo únicamente Datos y validar el bloqueo de las rutas y APIs metodológicas retiradas.
+14. Implementar etapas posteriores del flujo de Bitácora 012 solo mediante decisiones futuras expresas; esta Etapa A no las crea.
 
 ## Riesgos y limitaciones conocidas
 
@@ -116,7 +124,7 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Riesgo de despliegue:** Los cambios de variables de entorno deben mantenerse sincronizados entre Supabase, Next.js y Vercel.
 - **Riesgo de acceso:** El acceso extremo a extremo de los usuarios asignados a proyectos requiere evidencia observable sobre sesión real, políticas desplegadas y lectura de `project_members`.
 - **Riesgo de persistencia:** Persistencia y recarga de bloques desde la interfaz aún no están completamente validadas.
-- **Riesgo metodológico:** La generación docente inicial utiliza bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no debe confundirse con métodos profesionales más complejos.
+- **Antecedente metodológico fuera de operación activa:** La generación docente inicial utilizó bloques rectangulares derivados de cuatro sondajes vecinos y promedios simples; no representa metodología vigente.
 - **Estado metodológico confirmado:** La metodología geoestadística está en revisión. No hay un método oficial definido; las referencias de métodos previos en el historial son antecedentes, no compromisos de implementación.
 - **Limitación de validación vigente:** El checkout principal aún usa Next.js 16.4.3 y su build termina con una alerta fatal de seguridad hasta integrar la actualización aislada. El lint global reporta 23 errores y 2 advertencias en archivos no modificados: `app/admin/progress/page.tsx`, `app/admin/projects/page.tsx` y `components/admin/GroupManagement.tsx`.
 - **Actualización de seguridad aislada:** Se verificó Next.js 16.5.1 en el worktree de la rama `copilot/next-security-upgrade-20261208`, commit `9f16d4f`. TypeScript y build completaron; el cambio aún no se integró al checkout principal. `npm audit --omit=dev` reportó 0 vulnerabilidades de producción; el audit total incluye 8 vulnerabilidades de desarrollo.
@@ -262,3 +270,12 @@ Registro único de continuidad del proyecto. Las sesiones se agregan en orden cr
 - **Implementaciones realizadas:** Eliminada la etapa y enlace del flujo de proyecto y los dos accesos administrativos; deshabilitada `/modules/polygons` con respuesta 404; preservada la implementación de la interfaz bajo `components/polygons/InfluencePolygonWorkspace.tsx` y mantenidas las utilidades geométricas y tipos con comentarios que aclaran su estado.
 - **Validaciones efectuadas:** ESLint focalizado en los archivos de código modificados y `tsc --noEmit` completaron correctamente. En el checkout principal, el build compiló y generó las páginas, pero terminó con `SecurityFatalError` por Next.js 16.4.3. Tras autorización del usuario, se creó un worktree separado y se actualizó Next.js y `eslint-config-next` a 16.5.1; `npm ci`, `npx tsc --noEmit` y `npm run build` completaron correctamente allí. `npm audit --omit=dev` reportó 0 vulnerabilidades de producción. El lint global continúa reportando 23 errores y 2 advertencias en tres archivos administrativos no modificados. La búsqueda final no encontró enlaces activos a `/modules/polygons`; el único uso del workspace quedó sin importar por rutas activas.
 - **Pendientes identificados:** Integrar o usar el commit `9f16d4f` de `copilot/next-security-upgrade-20261208` para retirar el bloqueo del build del checkout principal; completar la revisión normativa y de estándares antes de definir oficialmente la metodología; verificar la respuesta 404 en el despliegue.
+
+### Sesión 013 — Etapa A de limpieza arquitectónica
+
+- **Fecha:** 08-12-2026.
+- **Objetivo trabajado:** Mantener únicamente el módulo Datos en operación y retirar temporalmente de la navegación, páginas y API activa los módulos metodológicos heredados, siguiendo la redefinición comunicada desde Bitácora 012.
+- **Decisiones tomadas:** La navegación dentro de cada proyecto queda Proyecto → Datos para Admin, Leader y User. El flujo metodológico objetivo comunicado es Datos → QA/QC → Dominios → Estimación → Clasificación → Evaluación Económica → Reporte Normativo; solo Datos está activo y las demás etapas no se implementaron. No modificar autenticación, roles, RLS ni tablas.
+- **Implementaciones realizadas:** La página de proyecto y el detalle administrativo exponen únicamente acceso a Datos; Avance administrativo ya no consulta ni muestra bloques o ley de corte. Las rutas heredadas conocidas y segmentos de módulo desconocidos bajo `/project/[id]` generan 404 con el mensaje de reestructuración. La API de `cutoff-runs` devuelve 404 y su implementación anterior se conserva en `lib/legacy/`. Se conservan snapshots `.tsx.disabled` de las páginas previas de proyecto y administración. Se creó `supabase/reset_project_data.sql` como script transaccional de revisión manual, sin ejecutarlo.
+- **Validaciones efectuadas:** `npx tsc --noEmit` pasó. ESLint focalizado pasó; `npm run lint` global terminó con 0 errores y 2 advertencias existentes en `components/admin/GroupManagement.tsx`. En Next.js 16.4.3 el build compiló y generó rutas pero se detuvo por la alerta fatal de seguridad; el mismo código de aplicación, copiado a un worktree con Next.js 16.5.1, compiló, pasó TypeScript y completó `npm run build`. No se pudo verificar login real de los tres roles ni solicitar rutas protegidas sin sesiones de prueba; autenticación no se modificó. El SQL no se ejecutó.
+- **Pendientes identificados:** Integrar la actualización de Next.js 16.5.1 del worktree de seguridad para que el build del checkout principal complete; realizar pruebas HTTP autenticadas y validar manualmente el SQL antes de cualquier reinicio de datos.

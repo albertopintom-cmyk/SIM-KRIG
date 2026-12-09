@@ -3,17 +3,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-const stages = [
-  "Datos",
-  "Tablas",
-  "Visualización",
-  "Bloques",
-  "Ley de Corte",
-  "Geoestadística",
-  "Recursos",
-  "Reportes",
-];
-
 async function getProject(id: string) {
   const supabase = await createServerSupabaseClient();
   const { data: project, error } = await supabase
@@ -100,32 +89,12 @@ async function ProjectContent({
         </section>
 
         <section className="mt-12">
-          <h2 className="text-xl font-semibold tracking-wide">
-            ETAPAS DEL PROYECTO
-          </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {stages.map((stage) =>
-              stage === "Datos" ||
-              stage === "Visualización" ||
-              stage === "Bloques" ||
-              stage === "Ley de Corte" ? (
-                <Link
-                  className="rounded-xl border border-slate-800 bg-slate-900 p-6 transition hover:border-cyan-400"
-                  href={`/project/${project.id}/${stage === "Datos" ? "data" : stage === "Visualización" ? "visualization" : stage === "Bloques" ? "blocks" : "cutoff"}`}
-                  key={stage}
-                >
-                  <h3 className="text-lg font-semibold">{stage}</h3>
-                </Link>
-              ) : (
-                <article
-                  className="rounded-xl border border-slate-800 bg-slate-900 p-6"
-                  key={stage}
-                >
-                  <h3 className="text-lg font-semibold">{stage}</h3>
-                </article>
-              ),
-            )}
-          </div>
+          <Link
+            className="block rounded-xl border border-slate-800 bg-slate-900 p-6 transition hover:border-cyan-400"
+            href={`/project/${project.id}/data`}
+          >
+            <h2 className="text-lg font-semibold">Datos</h2>
+          </Link>
         </section>
       </div>
     </main>

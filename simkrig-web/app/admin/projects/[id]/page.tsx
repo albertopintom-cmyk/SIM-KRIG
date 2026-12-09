@@ -19,18 +19,6 @@ type ProjectFile = {
   uploaded_at: string;
 };
 
-type EstimationBlock = {
-  id: string;
-  block_name: string;
-  created_at: string;
-};
-
-type BlockVariable = {
-  block_id: string;
-  variable_name: string;
-  unit: string;
-};
-
 const PAGE_SIZE = 500;
 
 function formatDate(value: string | null) {
@@ -114,7 +102,7 @@ async function AdminProjectDetail({
   }
   if (!project) notFound();
 
-  const [members, files, blocks] = await Promise.all([
+  const [members, files] = await Promise.all([
     loadAllPages<ProjectMember>(
       async (from, to) =>
         await supabase
@@ -135,55 +123,11 @@ async function AdminProjectDetail({
           .range(from, to),
       "No se pudieron cargar los archivos",
     ),
-    loadAllPages<EstimationBlock>(
-      async (from, to) =>
-        await supabase
-          .from("estimation_blocks")
-          .select("id, block_name, created_at")
-          .eq("project_id", id)
-          .order("created_at", { ascending: true })
-          .range(from, to),
-      "No se pudieron cargar los bloques",
-    ),
   ]);
 
-  const blockIds = blocks.map((block) => block.id);
-  const variableRows: BlockVariable[] = [];
-  for (let start = 0; start < blockIds.length; start += 100) {
-    const blockIdBatch = blockIds.slice(start, start + 100);
-    const batchRows = await loadAllPages<BlockVariable>(
-      async (from, to) =>
-        await supabase
-          .from("block_variables")
-          .select("block_id, variable_name, unit")
-          .in("block_id", blockIdBatch)
-          .order("variable_name", { ascending: true })
-          .range(from, to),
-      "No se pudieron cargar las variables",
-    );
-    variableRows.push(...batchRows);
-  }
-
-  const variableSummary = new Map<string, { unit: string; blockCount: number }>();
-  const variableBlocks = new Map<string, Set<string>>();
-  for (const variable of variableRows) {
-    const blocksForVariable =
-      variableBlocks.get(variable.variable_name) ?? new Set<string>();
-    blocksForVariable.add(variable.block_id);
-    variableBlocks.set(variable.variable_name, blocksForVariable);
-    variableSummary.set(variable.variable_name, {
-      unit: variable.unit,
-      blockCount: blocksForVariable.size,
-    });
-  }
-  const variables = [...variableSummary.entries()].map(([name, summary]) => ({
-    name,
-    ...summary,
-  }));
   const lastActivity =
     project.last_activity_at ??
     files[0]?.uploaded_at ??
-    blocks[blocks.length - 1]?.created_at ??
     null;
 
   return (
@@ -240,37 +184,25 @@ async function AdminProjectDetail({
         </header>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-semibold">Módulos de trabajo disponibles</h2>
+          <h2 className="text-2xl font-semibold">Datos del proyecto</h2>
           <p className="mt-2 text-slate-400">
-            Abre cada módulo en el contexto de este proyecto. Los módulos que aún no
-            tienen una pantalla funcional se muestran en el espacio de trabajo como etapas pendientes.
+            El único módulo operativo dentro de los proyectos es Datos.
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { title: "Datos del proyecto", href: `/project/${project.id}/data` },
-              { title: "Visualización de sondajes", href: `/project/${project.id}/visualization` },
-              { title: "Generación de bloques", href: `/project/${project.id}/blocks` },
-              { title: "Ley de corte", href: `/project/${project.id}/cutoff` },
-            ].map((module) => (
-              <Link
-                className="rounded-xl border border-slate-800 bg-slate-900 p-5 transition hover:border-cyan-400"
-                href={module.href}
-                key={module.href}
-              >
-                <h3 className="font-semibold">{module.title}</h3>
-                <span className="mt-3 inline-block text-sm text-cyan-300">Abrir módulo →</span>
-              </Link>
-            ))}
+          <div className="mt-5">
+            <Link
+              className="inline-flex rounded-lg border border-slate-700 bg-slate-900 px-5 py-3 font-semibold transition hover:border-cyan-400"
+              href={`/project/${project.id}/data`}
+            >
+              Abrir Datos
+            </Link>
           </div>
         </section>
 
         <section
           aria-label="Resumen del proyecto"
-          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 grid gap-3 sm:grid-cols-2"
         >
           <Metric label="Archivos" value={files.length} />
-          <Metric label="Bloques generados" value={blocks.length} />
-          <Metric label="Variables distintas" value={variables.length} />
           <Metric
             label="Última actividad"
             value={formatDate(project.last_activity_at ?? lastActivity)}
@@ -335,49 +267,6 @@ async function AdminProjectDetail({
           )}
         </section>
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-semibold">Bloques de estimación</h2>
-          {blocks.length === 0 ? (
-            <p className="mt-4 rounded-lg border border-dashed border-slate-700 p-5 text-slate-400">
-              No hay bloques generados para este proyecto.
-            </p>
-          ) : (
-            <p className="mt-4 rounded-xl border border-slate-800 bg-slate-900 p-5">
-              Total de bloques generados:{" "}
-              <strong className="text-cyan-300">{blocks.length}</strong>
-            </p>
-          )}
-        </section>
-
-        <section className="mt-10">
-          <h2 className="text-2xl font-semibold">Variables disponibles</h2>
-          {variables.length === 0 ? (
-            <p className="mt-4 rounded-lg border border-dashed border-slate-700 p-5 text-slate-400">
-              No hay variables registradas en los bloques.
-            </p>
-          ) : (
-            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-900 text-slate-300">
-                  <tr>
-                    <th className="p-4">Variable</th>
-                    <th className="p-4">Unidad</th>
-                    <th className="p-4">Bloques con valor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {variables.map((variable) => (
-                    <tr className="border-t border-slate-800" key={variable.name}>
-                      <td className="p-4">{variable.name}</td>
-                      <td className="p-4">{variable.unit || "—"}</td>
-                      <td className="p-4">{variable.blockCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
       </div>
     </main>
   );
